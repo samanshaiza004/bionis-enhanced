@@ -101,7 +101,9 @@ max_anisotropy=5
 ```
 
 If `default` is omitted, Eden treats the setting as default-backed and resets
-it on the next launch. The verifier checks both flags and the value.
+it on the next launch. Eden may rewrite `default=true` when the chosen value
+equals its own default; the verifier therefore checks the effective value and
+`use_global=false`.
 
 ## First boot and shader loading
 

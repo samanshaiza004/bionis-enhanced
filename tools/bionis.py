@@ -693,8 +693,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
             checks.append((
                 f"setting {setting['section']}.{key}",
                 section.get(key) == setting["value"] and
-                section.get(f"{key}\\use_global") == "false" and
-                section.get(f"{key}\\default") == "false",
+                section.get(f"{key}\\use_global") == "false",
             ))
         checks.append(("no active conflicts", not conflicts(eden_dir)))
 
