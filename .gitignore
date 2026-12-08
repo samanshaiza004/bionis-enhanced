@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.build/
+backups/
+*.log
+mods/runtime/exefs/
+dist/
+.venv/

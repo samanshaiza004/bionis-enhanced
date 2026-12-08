@@ -1,0 +1,80 @@
+# Clear Rendering replacements for romfs/monolib/shader/lib_nx.ini
+# The generator applies these exact substitutions to the user's original file.
+# It fails if an entry is missing or appears more than once.
+
+[[replace]]
+key = "tmaa"
+old = "tmaa=on"
+new = "tmaa=off"
+reason = "Remove temporal anti-aliasing accumulation blur."
+
+[[replace]]
+key = "AntiAliasing"
+old = "AntiAliasing=on"
+new = "AntiAliasing=off"
+reason = "Remove the built-in post-process AA pass."
+
+[[replace]]
+key = "red_Auto"
+old = "red_Auto=on"
+new = "red_Auto=off"
+reason = "Disable dynamic resolution."
+
+[[replace]]
+key = "red_AtMinX"
+old = "red_AtMinX=0.7"
+new = "red_AtMinX=1.0"
+reason = "Pin dynamic-resolution minimum to native scale."
+
+[[replace]]
+key = "red_AtMinY"
+old = "red_AtMinY=0.7"
+new = "red_AtMinY=1.0"
+reason = "Pin dynamic-resolution minimum to native scale."
+
+[[replace]]
+key = "ColReduction"
+old = "ColReduction=on"
+new = "ColReduction=off"
+reason = "Disable intermediate colour-buffer reduction."
+
+[[replace]]
+key = "TransReduction"
+old = "TransReduction = on"
+new = "TransReduction = off"
+reason = "Disable reduced-resolution transparency."
+
+[[replace]]
+key = "trans_red_sclX"
+old = "trans_red_sclX = 0.5"
+new = "trans_red_sclX = 1.0"
+reason = "Render transparency at full horizontal resolution."
+
+[[replace]]
+key = "trans_red_sclY"
+old = "trans_red_sclY = 0.5"
+new = "trans_red_sclY = 1.0"
+reason = "Render transparency at full vertical resolution."
+
+[[replace]]
+key = "shadowHalf"
+old = "shadowHalf=on"
+new = "shadowHalf=off"
+reason = "Disable half-resolution shadows."
+
+[[replace]]
+key = "blur2"
+old = "blur2=on"
+new = "blur2=off"
+reason = "Disable the second motion-blur pass."
+
+[[replace]]
+key = "tmaaNewUpScale"
+old = "tmaaNewUpScale=on"
+new = "tmaaNewUpScale=off"
+reason = "Disable TMAA temporal upscaling."
+
+# Preserved by policy: tonemap, bloom, godray, lut, ssr, tssao, shadowCloud,
+# lightShaft, furBlur stay on. The original blur=off and dof=off remain as-is.
+# Do not edit lighting intensities, bloom coefficients, gamma, toon shading or
+# camera clip distances as part of Clear Rendering.

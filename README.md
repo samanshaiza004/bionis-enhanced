@@ -1,0 +1,168 @@
+# BIONIS ENHANCED
+
+A faithful PC enhancement for **Xenoblade Chronicles: Definitive Edition**.
+
+Higher rendering fidelity, clearer motion, native 60 FPS gameplay and improved
+world continuity — while preserving the original game's artistic direction.
+
+**Unofficial · Open source · Switch 1 · v1.1.2**
+
+> Bionis Enhanced is not affiliated with or endorsed by Nintendo or Monolith
+> Soft. It contains no game code, ROMs, keys, firmware or extracted game assets.
+> You must supply your own legally obtained game and update.
+
+## Philosophy
+
+- **Fidelity over artificial sharpness.** Improve real rendering quality instead
+  of compensating with post-process sharpening.
+- **Performance with purpose.** Every extra cost must produce a meaningful
+  visual or pacing benefit.
+- **Temporal clarity.** Genuine rendered frames, correct simulation timing and
+  minimal unnecessary temporal smearing.
+- **Artistic preservation.** Respect the original lighting, materials, colors
+  and atmosphere.
+- **Evidence over assumptions.** Every enhancement should be reproducible,
+  measurable, reversible, and documented with its known regressions.
+
+## Status
+
+This repository is the **M0/M1 scaffold**: a working reference configuration
+plus safe packaging. World-continuity work is research-stage.
+
+| Area | Status |
+|---|---|
+| Clear Rendering INI patch | Working |
+| Dynamic 30–60 FPS runtime timing | Working on reference setup |
+| 16× anisotropic filtering | Working |
+| Verify Build ID / fail-safe hooks | Working |
+| Installer / rollback / uninstall | Scaffolded |
+| NPC draw distance / pop-in | **Research only — not solved** |
+| Vegetation / environment LOD | Research only |
+| Full main-campaign + Future Connected validation | Not complete |
+
+The current reference target is:
+
+- Game: `0100FF500E34A000`
+- Version: `1.1.2` (`196608`)
+- Program Build ID: `92C78BB3DCBBC3F7A3CAF601D7B85F7A36C20907`
+- Eden Nightly: `a792d808f4-master` (2026-12-07)
+
+See [docs/compatibility.md](docs/compatibility.md) for exact revisions and
+known limitations.
+
+## What it changes
+
+### Clear Rendering
+
+A generated `lib_nx.ini` patch that:
+
+- removes TMAA, built-in AA and temporal upscaling blur
+- disables dynamic resolution
+- disables colour/transparency/shadow reduction paths
+- disables the second motion-blur pass
+- keeps lighting, bloom, god rays, SSR, AO, LUT and color grading intact
+
+The full original INI is **not distributed**. The installer applies a
+replacement table to the user's own extracted `lib_nx.ini`.
+
+### Runtime timing
+
+A guarded build of the Apache-2.0 XCDE QoL Patch runtime:
+
+- dynamic 30–60 FPS timing
+- engine VSync interval 1
+- target 30 FPS for cutscene/movie paths
+- prologue checks before hooking
+- refuses to hook if the loaded Program is not the supported v1.1.2 image
+
+The runtime binary is not committed. See [mods/runtime/README.md](mods/runtime/README.md)
+for pinned revisions and reproducible build instructions.
+
+### Eden per-game settings
+
+The reference preset uses per-game overrides under
+`config/custom/0100FF500E34A000.ini`, not global emulator settings. The current
+reference values are in [presets/reference.toml](presets/reference.toml).
+
+## Install
+
+### Requirements
+
+- Legally owned Xenoblade Chronicles: Definitive Edition + 1.1.2 update
+- Eden with LayeredExeFS support
+- Python 3.11+ for the installer
+- A local copy of the original `lib_nx.ini` extracted from your own game
+- A guarded runtime build, or the pinned build toolchain
+
+### Steps
+
+1. Extract your own original `romfs/monolib/shader/lib_nx.ini`.
+2. Build/obtain the guarded runtime.
+3. Dry-run the installer:
+
+```powershell
+python tools/bionis.py install `
+  --source-ini "C:\path\to\original\lib_nx.ini" `
+  --runtime-dir "C:\path\to\guarded\exefs" `
+  --dry-run
+```
+
+4. Install:
+
+```powershell
+python tools/bionis.py install `
+  --source-ini "C:\path\to\original\lib_nx.ini" `
+  --runtime-dir "C:\path\to\guarded\exefs"
+```
+
+5. Launch Eden, then verify:
+
+```powershell
+python tools/bionis.py verify
+```
+
+Uninstall:
+
+```powershell
+python tools/bionis.py uninstall
+```
+
+The installer is idempotent, backs up the per-game config before first install,
+writes a manifest, refuses to run over a conflicting runtime mod unless
+`--force` is used, and does not touch saves.
+
+## Repository layout
+
+```text
+mods/clear-rendering/   INI replacement specification
+mods/runtime/           pinned runtime source/build instructions
+presets/                per-game Eden settings
+tools/                  install, uninstall, verify, generate, build
+tests/                  offline regression tests
+docs/                   compatibility, rendering, benchmarks
+research/               world-continuity and timing notes
+third_party/            licences and notices
+```
+
+## What this is not
+
+- Not a ROM, key or firmware distribution
+- Not a gameplay cheat or balancing mod
+- Not an AI texture upscaler
+- Not frame generation
+- Not a promise of full compatibility until campaign validation is complete
+- Not a replacement for the official Switch 2 Edition
+
+## Roadmap
+
+- **M0** reference configuration — current
+- **M1** public distribution, installer, verification, rollback — scaffolded
+- **M2** world continuity: NPC visibility, vegetation/environment LOD research
+- **M3** rendering refinement
+- **M4** PC presentation: HUD, display pacing, ultrawide
+- **M5** full main-campaign + Future Connected validation
+
+## Licence
+
+Original Bionis Enhanced code and documentation: MIT. See [LICENSE](LICENSE)
+and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
