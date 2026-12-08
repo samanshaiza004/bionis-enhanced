@@ -55,6 +55,11 @@ use_docked_mode\\use_global=true
 """.replace("\n", "\r\n")
 
 
+def write_raw(path: Path, text: str) -> None:
+    with path.open("w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 def sample_log(include_update=True, include_boot=True):
     lines = [
         f"Loader PatchExeFS: Patching ExeFS for title_id={bionis.TITLE_ID}",
@@ -89,9 +94,9 @@ class BionisTests(unittest.TestCase):
         for path in (self.load, self.custom_dir, self.log_dir):
             path.mkdir(parents=True, exist_ok=True)
         self.source = self.tmp / "lib_nx.ini"
-        self.source.write_text(SAMPLE_INI, encoding="utf-8", newline="")
+        write_raw(self.source, SAMPLE_INI)
         self.config = self.custom_dir / f"{bionis.TITLE_ID}.ini"
-        self.config.write_text(SAMPLE_CONFIG, encoding="utf-8", newline="")
+        write_raw(self.config, SAMPLE_CONFIG)
         self.runtime = self.tmp / "runtime"
         self.runtime.mkdir()
         (self.runtime / "main.npdm").write_bytes(b"npdm")
@@ -184,7 +189,7 @@ class BionisTests(unittest.TestCase):
     def test_uninstall_preserves_user_modified_config(self):
         self.assertEqual(bionis.main(self.install_args()), 0)
         text = self.config.read_text(encoding="utf-8")
-        self.config.write_text(text.replace("max_anisotropy=5", "max_anisotropy=4"), encoding="utf-8", newline="")
+        write_raw(self.config, text.replace("max_anisotropy=5", "max_anisotropy=4"))
         self.assertEqual(bionis.main(["uninstall", "--eden-dir", str(self.eden)]), 0)
         self.assertIn("max_anisotropy=4", self.config.read_text(encoding="utf-8"))
         self.assertFalse(bionis.mod_dir(self.eden).exists())
