@@ -55,7 +55,8 @@ Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") $out -Force
 
 $toolchain = (& $bash -lc "source /etc/profile.d/devkit-env.sh; pacman -Q devkita64-gcc devkita64-binutils devkita64-newlib libnx switch-tools 2>/dev/null").Trim() -split "`n"
 $bionisCommit = (& git -C $root rev-parse HEAD).Trim()
-$bionisDirty = [bool]((& git -C $root status --porcelain).Trim())
+$bionisStatus = @(& git -C $root status --porcelain)
+$bionisDirty = $bionisStatus.Count -gt 0
 $provenance = [ordered]@{
     project = "Bionis Enhanced"
     artifact = "runtime-source-build"
