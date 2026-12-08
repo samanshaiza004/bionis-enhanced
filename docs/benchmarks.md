@@ -28,6 +28,8 @@ generation disabled.
 | New Game loading transition | 60 FPS |
 | Opening cinematic | Observed 60 FPS; 30 FPS policy not proven |
 | Wrong Program + guarded runtime | Hooks refused, ~31 FPS, no crash |
+| `bionis.py verify` after live migration | Passed all checks |
+| First boot after per-game resolution/filter change | 3,187 pipelines compiled; several minutes before title |
 
 The reference playtest reported satisfactory combat/UI timing, transitions,
 audio sync, save/load and frame pacing. Those are **reference-machine

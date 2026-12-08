@@ -42,7 +42,9 @@ plus safe packaging. World-continuity work is research-stage.
 | Dynamic 30–60 FPS runtime timing | Working on reference setup |
 | 16× anisotropic filtering | Working |
 | Verify Build ID / fail-safe hooks | Working |
-| Installer / rollback / uninstall | Scaffolded |
+| Installer / rollback / uninstall | Working on reference setup |
+| Live migration / verification | Verified on reference setup |
+| Public runtime artifacts | Build + provenance ready; release pending |
 | NPC draw distance / pop-in | **Research only — not solved** |
 | Vegetation / environment LOD | Research only |
 | Full main-campaign + Future Connected validation | Not complete |
