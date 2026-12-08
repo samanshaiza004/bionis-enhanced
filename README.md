@@ -1,5 +1,7 @@
 # BIONIS ENHANCED
 
+[![tests](https://github.com/samanshaiza004/bionis-enhanced/actions/workflows/ci.yml/badge.svg)](https://github.com/samanshaiza004/bionis-enhanced/actions/workflows/ci.yml)
+
 A faithful PC enhancement for **Xenoblade Chronicles: Definitive Edition**.
 
 Experience clearer motion, higher rendering fidelity and real 60 FPS gameplay
@@ -187,4 +189,6 @@ third_party/            licences and notices
 ## Licence
 
 Original Bionis Enhanced code and documentation: MIT. See [LICENSE](LICENSE)
-and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Runtime distribution and
+GPL-2.0 source obligations are documented in
+[docs/distribution.md](docs/distribution.md).
