@@ -44,7 +44,7 @@ plus safe packaging. World-continuity work is research-stage.
 | Verify Build ID / fail-safe hooks | Working |
 | Installer / rollback / uninstall | Working on reference setup |
 | Live migration / verification | Verified on reference setup |
-| Public runtime artifacts | Build + provenance ready; release pending |
+| Public runtime artifacts | **Held:** GPLv2-only/Apache-2.0 blocker; source-only builds |
 | NPC draw distance / pop-in | **Research only — not solved** |
 | Vegetation / environment LOD | Research only |
 | Full main-campaign + Future Connected validation | Not complete |

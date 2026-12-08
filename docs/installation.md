@@ -45,17 +45,16 @@ The log must show the update ExeFS and the v1.1.2 Build ID.
 
 ## Runtime artifact and provenance
 
-`tools/build_runtime.ps1` writes the runtime plus a `provenance.json` containing:
+`tools/build_runtime.ps1` writes a **local** runtime plus a `provenance.json`
+containing the Bionis Enhanced commit, upstream QoL commit, exlaunch commit,
+compiler/toolchain versions, effective mode and policy flags, and SHA-256 hashes.
 
-- upstream QoL commit
-- exlaunch commit
-- compiler/toolchain versions
-- effective mode and policy flags
-- SHA-256 hashes of `main.npdm` and `subsdk9`
-- license and notice files
+The v0.1.0 public release is source-only while the exlaunch GPL-2.0-only /
+QoL Apache-2.0 licensing question is unresolved. Do not publish a combined
+runtime binary until a compatible path is cleared. See
+[distribution.md](distribution.md).
 
-Distribute only artifacts with matching provenance. Do not distribute game
-content or keys.
+Do not distribute game content or keys.
 
 ## Migration from the legacy folders
 

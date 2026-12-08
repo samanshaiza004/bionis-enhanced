@@ -15,11 +15,12 @@ or endorsed by Nintendo or Monolith Soft.
 ## exlaunch
 
 - Source: https://github.com/shadowninja108/exlaunch
-- Licence: GNU General Public License v2.0
-- The runtime build links exlaunch. If you distribute a compiled runtime, you
-  must satisfy the GPL-2.0 source-availability requirements for the complete
-  corresponding source, including the pinned exlaunch revision.
-- The Bionis Enhanced repository does not commit compiled runtime binaries.
+- Licence: GNU General Public License v2.0 **only** (headers specify version 2,
+  without an "or later" grant).
+- The runtime build links exlaunch. A combined binary with the Apache-2.0 QoL
+  runtime is **not published** until a compatible licensing path is obtained.
+- See [docs/distribution.md](docs/distribution.md). The repository does not
+  commit compiled runtime binaries.
 
 ## Eden Emulator
 

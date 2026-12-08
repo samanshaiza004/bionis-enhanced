@@ -24,12 +24,16 @@ if (-not (Test-Path (Join-Path $qol ".git"))) {
     git clone $QolRepo $qol
 }
 git -C $qol fetch --all --tags
+git -C $qol reset --hard
+git -C $qol clean -fdx
 git -C $qol checkout -f $QolCommit
 
 if (-not (Test-Path (Join-Path $ex ".git"))) {
     git clone $ExlaunchRepo $ex
 }
 git -C $ex fetch --all
+git -C $ex reset --hard
+git -C $ex clean -fdx
 git -C $ex checkout -f $ExlaunchCommit
 
 Copy-Item (Join-Path $root "mods\runtime\src\main.cpp") (Join-Path $qol "src\exlaunch\main.cpp") -Force
@@ -50,11 +54,15 @@ Copy-Item (Join-Path $root "third_party") (Join-Path $out "licenses") -Recurse -
 Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") $out -Force
 
 $toolchain = (& $bash -lc "source /etc/profile.d/devkit-env.sh; pacman -Q devkita64-gcc devkita64-binutils devkita64-newlib libnx switch-tools 2>/dev/null").Trim() -split "`n"
+$bionisCommit = (& git -C $root rev-parse HEAD).Trim()
+$bionisDirty = [bool]((& git -C $root status --porcelain).Trim())
 $provenance = [ordered]@{
     project = "Bionis Enhanced"
-    artifact = "runtime"
+    artifact = "runtime-source-build"
     version = "0.1.0"
     built_at = (Get-Date).ToUniversalTime().ToString("o")
+    bionis_commit = $bionisCommit
+    bionis_dirty = $bionisDirty
     qol_commit = (& git -C $qol rev-parse HEAD).Trim()
     exlaunch_commit = (& git -C $ex rev-parse HEAD).Trim()
     mode = "Dynamic30_60"

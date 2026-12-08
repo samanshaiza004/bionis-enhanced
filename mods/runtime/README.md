@@ -53,6 +53,13 @@ python tools/bionis.py install `
   --runtime-dir "C:\path\to\qol\deploy"
 ```
 
+## Licensing status
+
+The adapter is derived from Apache-2.0 QoL code, while exlaunch is GPL-2.0-only.
+A combined compiled runtime is **not published** pending a compatible licensing
+arrangement. Build locally for personal use; see
+[docs/distribution.md](../../docs/distribution.md).
+
 ## Important
 
 - Do not commit compiled `main.npdm` or `subsdk9` here.
