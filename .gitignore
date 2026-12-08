@@ -6,3 +6,5 @@ backups/
 mods/runtime/exefs/
 dist/
 .venv/
+docs/*.png
+docs/*.jpg

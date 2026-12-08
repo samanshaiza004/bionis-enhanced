@@ -55,8 +55,32 @@ use_docked_mode\\use_global=true
 """.replace("\n", "\r\n")
 
 
+def sample_log(include_update=True, include_boot=True):
+    lines = [
+        f"Loader PatchExeFS: Patching ExeFS for title_id={bionis.TITLE_ID}",
+    ]
+    if include_update:
+        lines.append("Loader PatchExeFS:     ExeFS: Update (v0.3.0) applied successfully")
+        lines.append(
+            f"Loader HasNSOPatch: build_id={bionis.BUILD_ID}, name=main"
+        )
+    if include_boot:
+        lines.append(
+            f"Frontend BootGame: Booting game: {bionis.TITLE_ID} | Xenoblade Chronicles: Definitive Edition (64-bit) | 1.1.2"
+        )
+        lines.append(
+            "Debug.Emulated Runtime config: mode=4 minFps=30.0 maxFps=60.0 "
+            "force30Movies=1 forceVSync=1 vsyncInterval=1 drs=0 nvnPresent=0"
+        )
+        lines.append("Debug.Emulated Installed GetMeasuredDelta hook at MAIN+0x6e7720")
+        lines.append("Debug.Emulated Installed SetVSync hook at MAIN+0x683df0")
+    return "\n".join(lines) + "\n"
+
+
 class BionisTests(unittest.TestCase):
     def setUp(self):
+        self._orig_running = bionis.is_eden_running
+        bionis.is_eden_running = lambda: False
         self.tmp = Path(tempfile.mkdtemp(prefix="bionis-test-"))
         self.eden = self.tmp / "eden"
         self.load = self.eden / "load" / bionis.TITLE_ID
@@ -66,24 +90,18 @@ class BionisTests(unittest.TestCase):
             path.mkdir(parents=True, exist_ok=True)
         self.source = self.tmp / "lib_nx.ini"
         self.source.write_text(SAMPLE_INI, encoding="utf-8", newline="")
-        (self.custom_dir / f"{bionis.TITLE_ID}.ini").write_text(
-            SAMPLE_CONFIG, encoding="utf-8", newline=""
-        )
+        self.config = self.custom_dir / f"{bionis.TITLE_ID}.ini"
+        self.config.write_text(SAMPLE_CONFIG, encoding="utf-8", newline="")
         self.runtime = self.tmp / "runtime"
         self.runtime.mkdir()
         (self.runtime / "main.npdm").write_bytes(b"npdm")
         (self.runtime / "subsdk9").write_bytes(b"nso")
         self.backup = self.tmp / "backup"
         self.log = self.log_dir / "eden_log.txt"
-        self.log.write_text(
-            "ExeFS: Update (v0.3.0) applied successfully\n"
-            f"build_id={bionis.BUILD_ID}, name=main\n"
-            "Installed GetMeasuredDelta hook at MAIN+0x6e7720\n"
-            "Installed SetVSync hook at MAIN+0x683df0\n",
-            encoding="utf-8",
-        )
+        self.log.write_text(sample_log(), encoding="utf-8")
 
     def tearDown(self):
+        bionis.is_eden_running = self._orig_running
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def install_args(self, *extra):
@@ -114,46 +132,122 @@ class BionisTests(unittest.TestCase):
         mod = bionis.mod_dir(self.eden)
         self.assertTrue((mod / "romfs/monolib/shader/lib_nx.ini").is_file())
         self.assertTrue((mod / "exefs/subsdk9").is_file())
-        config = bionis.custom_config(self.eden)
-        text = config.read_text(encoding="utf-8")
+        text = self.config.read_text(encoding="utf-8")
         self.assertIn("max_anisotropy\\use_global=false", text)
+        self.assertIn("max_anisotropy\\default=false", text)
         self.assertIn("max_anisotropy=5", text)
-        backups = list(self.backup.glob("custom-*.ini"))
-        self.assertEqual(len(backups), 1)
+        self.assertEqual(len(list(self.backup.glob("custom-*.ini"))), 1)
 
-        # Reinstall must not duplicate entries or backups.
         self.assertEqual(bionis.main(self.install_args()), 0)
-        text2 = config.read_text(encoding="utf-8")
+        text2 = self.config.read_text(encoding="utf-8")
         self.assertEqual(text2.count("max_anisotropy=5"), 1)
         self.assertEqual(text2.count("max_anisotropy\\use_global=false"), 1)
+        self.assertEqual(text2.count("max_anisotropy\\default=false"), 1)
         self.assertEqual(len(list(self.backup.glob("custom-*.ini"))), 1)
 
         self.assertEqual(bionis.main(["verify", "--eden-dir", str(self.eden), "--log", str(self.log)]), 0)
         self.assertEqual(bionis.main(["uninstall", "--eden-dir", str(self.eden)]), 0)
         self.assertFalse(mod.exists())
-        restored = config.read_text(encoding="utf-8")
+        restored = self.config.read_text(encoding="utf-8")
         self.assertIn("max_anisotropy\\use_global=true", restored)
         self.assertNotIn("max_anisotropy=5", restored)
 
+    def test_skip_runtime_reinstall_removes_exefs(self):
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        mod = bionis.mod_dir(self.eden)
+        self.assertTrue((mod / "exefs/subsdk9").is_file())
+        self.assertEqual(bionis.main(self.install_args("--skip-runtime")), 0)
+        self.assertFalse((mod / "exefs").exists())
+        self.assertTrue((mod / "romfs/monolib/shader/lib_nx.ini").is_file())
+
     def test_verify_fails_without_update_exefs(self):
         self.assertEqual(bionis.main(self.install_args()), 0)
-        self.log.write_text(
-            f"build_id={bionis.BUILD_ID}, name=main\n"
-            "Installed GetMeasuredDelta hook\nInstalled SetVSync hook\n",
-            encoding="utf-8",
-        )
+        self.log.write_text(sample_log(include_update=False), encoding="utf-8")
         self.assertEqual(bionis.main(["verify", "--eden-dir", str(self.eden), "--log", str(self.log)]), 1)
+
+    def test_verify_rejects_stale_update_evidence(self):
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        stale = sample_log(include_update=True)
+        recent = sample_log(include_update=False)
+        self.log.write_text(stale + recent, encoding="utf-8")
+        self.assertEqual(bionis.main(["verify", "--eden-dir", str(self.eden), "--log", str(self.log)]), 1)
+
+    def test_render_only_verify_does_not_require_hooks(self):
+        self.assertEqual(bionis.main(self.install_args("--skip-runtime")), 0)
+        self.log.write_text(sample_log(include_update=True), encoding="utf-8")
+        self.assertEqual(bionis.main(["verify", "--eden-dir", str(self.eden), "--log", str(self.log)]), 0)
+
+    def test_refuses_when_eden_running(self):
+        bionis.is_eden_running = lambda: True
+        self.assertEqual(bionis.main(self.install_args()), 2)
+
+    def test_uninstall_preserves_user_modified_config(self):
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        text = self.config.read_text(encoding="utf-8")
+        self.config.write_text(text.replace("max_anisotropy=5", "max_anisotropy=4"), encoding="utf-8", newline="")
+        self.assertEqual(bionis.main(["uninstall", "--eden-dir", str(self.eden)]), 0)
+        self.assertIn("max_anisotropy=4", self.config.read_text(encoding="utf-8"))
+        self.assertFalse(bionis.mod_dir(self.eden).exists())
 
     def test_conflict_detection(self):
         other = self.load / "Other Timing Mod" / "exefs"
         other.mkdir(parents=True)
         (other / "subsdk9").write_bytes(b"other")
         self.assertEqual(bionis.main(self.install_args()), 2)
-        self.assertEqual(bionis.main(self.install_args("--force")), 0)
 
     def test_bad_source_fails(self):
         self.source.write_text("tmaa=on\n", encoding="utf-8")
         self.assertEqual(bionis.main(self.install_args()), 2)
+
+    def test_non_utf8_source_rejected(self):
+        self.source.write_bytes(b"\xff\xfe\x00\x00")
+        with self.assertRaises(bionis.BionisError):
+            bionis.read_text(self.source)
+        self.assertEqual(bionis.main(self.install_args()), 2)
+
+    def test_rollback_on_commit_failure(self):
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        mod = bionis.mod_dir(self.eden)
+        original = self.config.read_text(encoding="utf-8")
+        self.assertTrue(mod.exists())
+        real_atomic = bionis.atomic_write_text
+
+        def fail_atomic(path, text):
+            if path.name.endswith(".ini"):
+                raise OSError("injected config write failure")
+            return real_atomic(path, text)
+
+        bionis.atomic_write_text = fail_atomic
+        try:
+            self.assertEqual(bionis.main(self.install_args()), 2)
+        finally:
+            bionis.atomic_write_text = real_atomic
+        self.assertEqual(self.config.read_text(encoding="utf-8"), original)
+
+    def test_migration_and_uninstall_restores_legacy(self):
+        legacy_cr = self.load / "Clear Rendering"
+        (legacy_cr / "backup").mkdir(parents=True)
+        shutil.copy2(self.source, legacy_cr / "backup/lib_nx.ini.original")
+        legacy_qol = self.load / "XCDE QoL Patch" / "exefs"
+        legacy_qol.mkdir(parents=True)
+        shutil.copy2(self.runtime / "main.npdm", legacy_qol / "main.npdm")
+        shutil.copy2(self.runtime / "subsdk9", legacy_qol / "subsdk9")
+
+        dry = self.install_args("--dry-run")
+        dry[0] = "migrate"
+        dry = [a for a in dry if a not in ("--runtime-dir", str(self.runtime), "--backup-dir", str(self.backup))]
+        self.assertEqual(bionis.main(dry + ["--dry-run"]), 0)
+        self.assertTrue(legacy_cr.exists())
+
+        migration = ["migrate", "--eden-dir", str(self.eden)]
+        self.assertEqual(bionis.main(migration), 0)
+        self.assertFalse(legacy_cr.exists())
+        self.assertFalse((self.load / "XCDE QoL Patch").exists())
+        self.assertTrue(bionis.mod_dir(self.eden).exists())
+
+        self.assertEqual(bionis.main(["uninstall", "--eden-dir", str(self.eden)]), 0)
+        self.assertTrue(legacy_cr.exists())
+        self.assertTrue((self.load / "XCDE QoL Patch/exefs/subsdk9").exists())
 
 
 if __name__ == "__main__":

@@ -43,21 +43,79 @@ python tools/bionis.py verify
 This checks the manifest, installed files, per-game settings and the Eden log.
 The log must show the update ExeFS and the v1.1.2 Build ID.
 
+## Runtime artifact and provenance
+
+`tools/build_runtime.ps1` writes the runtime plus a `provenance.json` containing:
+
+- upstream QoL commit
+- exlaunch commit
+- compiler/toolchain versions
+- effective mode and policy flags
+- SHA-256 hashes of `main.npdm` and `subsdk9`
+- license and notice files
+
+Distribute only artifacts with matching provenance. Do not distribute game
+content or keys.
+
+## Migration from the legacy folders
+
+If `Clear Rendering` and `XCDE QoL Patch` already exist under the title's load
+directory:
+
+```powershell
+python tools/bionis.py migrate --dry-run
+python tools/bionis.py migrate
+```
+
+Migration stages the new installation, moves the legacy folders to
+`eden/backups/bionis-enhanced/`, installs Bionis Enhanced, and records the
+legacy locations so uninstall can restore them. It refuses non-legacy
+conflicts.
+
 ## Uninstall
 
 ```powershell
 python tools/bionis.py uninstall
 ```
 
-The uninstaller removes only the managed mod folder and restores the original
-per-game config **if the config has not been edited since installation**. If it
-has changed, it leaves the file in place and prints manual instructions.
+The uninstaller removes only files listed in the manifest. If the per-game
+config has been edited since installation, it leaves it in place and prints the
+backup path. It can restore a previous mod folder and migrated legacy folders.
 
 ## Conflicts
 
-The installer refuses to run if it detects another mod with
-`exefs/subsdk9` or a static `*.pchtxt` under the title's load directory. Use
-`--force` only after removing the conflicting mod.
+The installer refuses to run if Eden is open or if it detects another mod with
+`exefs/subsdk9`, another `lib_nx.ini` mod, or a static `*.pchtxt`. There is no
+unsafe conflict bypass; resolve the conflict or use `migrate` for the known
+legacy folders.
+
+## Per-game config format
+
+Eden uses both a `use_global` flag and a `default` flag for switchable
+settings. A per-game override must write all three entries:
+
+```ini
+max_anisotropy\use_global=false
+max_anisotropy\default=false
+max_anisotropy=5
+```
+
+If `default` is omitted, Eden treats the setting as default-backed and resets
+it on the next launch. The verifier checks both flags and the value.
+
+## First boot and shader loading
+
+The first launch after a shader/cache change can spend minutes on
+`Loading Shaders ...`. That is Eden compiling pipelines, not a Bionis Enhanced
+hang. Wait for the title screen before judging runtime hooks. The verifier
+requires a recent `Booting game` and ExeFS patch entry and rejects stale logs.
+
+## Transactional install
+
+All files are staged first. The installer then commits the mod directory and
+per-game config, and restores the previous state if any commit step fails. A
+failed reinstall does not revert to the original pre-install backup; it restores
+the state immediately before the failed transaction.
 
 ## Idempotency
 
@@ -65,5 +123,6 @@ Re-running the installer:
 
 - does not create duplicate config entries
 - does not overwrite the first config backup
-- updates only files owned by Bionis Enhanced
+- replaces only files owned by Bionis Enhanced
+- removes a previously installed runtime when `--skip-runtime` is used
 - refreshes the manifest

@@ -213,6 +213,18 @@ extern "C" void exl_main(void* x0, void* x1) {
 
     exl::hook::Initialize();
 
+    Logging.Log(EXL_LOG_PREFIX
+                "Runtime config: mode=%d minFps=%.1f maxFps=%.1f "
+                "force30Movies=%d forceVSync=%d vsyncInterval=%d drs=%d nvnPresent=%d",
+                static_cast<int>(xcde::qol::config::kRuntimeConfig.mode),
+                xcde::qol::config::kRuntimeConfig.minFps,
+                xcde::qol::config::kRuntimeConfig.maxFps,
+                static_cast<int>(xcde::qol::config::kRuntimeConfig.force30DuringMovies),
+                static_cast<int>(xcde::qol::config::kForceEngineVSync),
+                xcde::qol::config::kEngineVSyncInterval,
+                static_cast<int>(xcde::qol::config::kForceAutoReduction),
+                static_cast<int>(xcde::qol::config::kForceNvnPresentInterval));
+
     const auto mainBase = exl::util::modules::GetTargetStart();
     Logging.Log(EXL_LOG_PREFIX "MAIN base=%p", reinterpret_cast<void*>(mainBase));
 

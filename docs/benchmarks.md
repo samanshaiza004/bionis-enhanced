@@ -9,6 +9,13 @@
 | Backend | Vulkan |
 | Game | XCDE 1.1.2, Build ID `92C78B...` |
 
+## Reference settings
+
+Per-game Eden settings are defined in
+[presets/reference.toml](../presets/reference.toml): 16× AF, resolution preset
+6, scaling filter 7, FSR sharpening 27, AA off, VSync 2, docked mode, frame
+generation disabled.
+
 ## Observed reference results
 
 | Test | Result |

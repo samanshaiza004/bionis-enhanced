@@ -46,7 +46,30 @@ if ($LASTEXITCODE -ne 0) { throw "runtime build failed" }
 
 Copy-Item (Join-Path $ex "deploy\main.npdm") $out -Force
 Copy-Item (Join-Path $ex "deploy\subsdk9") $out -Force
-Get-ChildItem $out | ForEach-Object {
+Copy-Item (Join-Path $root "third_party") (Join-Path $out "licenses") -Recurse -Force
+Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") $out -Force
+
+$toolchain = (& $bash -lc "source /etc/profile.d/devkit-env.sh; pacman -Q devkita64-gcc devkita64-binutils devkita64-newlib libnx switch-tools 2>/dev/null").Trim() -split "`n"
+$provenance = [ordered]@{
+    project = "Bionis Enhanced"
+    artifact = "runtime"
+    version = "0.1.0"
+    built_at = (Get-Date).ToUniversalTime().ToString("o")
+    qol_commit = (& git -C $qol rev-parse HEAD).Trim()
+    exlaunch_commit = (& git -C $ex rev-parse HEAD).Trim()
+    mode = "Dynamic30_60"
+    vsync_policy = "Interval1"
+    nvn_present_policy = "Disabled"
+    drs_policy = "Disabled"
+    toolchain = $toolchain
+    cxx_flags = (Select-String -Path (Join-Path $ex "config.mk") -Pattern "^CXX_FLAGS").Line
+    artifacts = [ordered]@{
+        "main.npdm" = (Get-FileHash (Join-Path $out "main.npdm") -Algorithm SHA256).Hash.ToLower()
+        "subsdk9" = (Get-FileHash (Join-Path $out "subsdk9") -Algorithm SHA256).Hash.ToLower()
+    }
+}
+$provenance | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out "provenance.json") -Encoding UTF8
+Get-ChildItem $out -File | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
     Write-Output ("{0}  {1}" -f $hash.ToLower(), $_.Name)
 }

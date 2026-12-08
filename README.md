@@ -2,8 +2,13 @@
 
 A faithful PC enhancement for **Xenoblade Chronicles: Definitive Edition**.
 
-Higher rendering fidelity, clearer motion, native 60 FPS gameplay and improved
-world continuity — while preserving the original game's artistic direction.
+Experience clearer motion, higher rendering fidelity and real 60 FPS gameplay
+while preserving the original game's artistic direction.
+
+Bionis Enhanced removes hardware-imposed rendering compromises through
+carefully tested configuration changes and runtime enhancements. Every
+modification is designed to be measurable, reversible and respectful of the
+original game.
 
 **Unofficial · Open source · Switch 1 · v1.1.2**
 
@@ -75,8 +80,11 @@ A guarded build of the Apache-2.0 XCDE QoL Patch runtime:
 - prologue checks before hooking
 - refuses to hook if the loaded Program is not the supported v1.1.2 image
 
-The runtime binary is not committed. See [mods/runtime/README.md](mods/runtime/README.md)
-for pinned revisions and reproducible build instructions.
+The runtime binary is not committed. It logs its effective mode, FPS range,
+movie-30 policy, VSync policy, DRS and NVN settings at startup. See
+[mods/runtime/README.md](mods/runtime/README.md) for pinned revisions and
+reproducible build instructions, and [docs/installation.md](docs/installation.md)
+for runtime artifact provenance and hashes.
 
 ### Eden per-game settings
 
@@ -127,9 +135,23 @@ Uninstall:
 python tools/bionis.py uninstall
 ```
 
-The installer is idempotent, backs up the per-game config before first install,
-writes a manifest, refuses to run over a conflicting runtime mod unless
-`--force` is used, and does not touch saves.
+The installer refuses to run while Eden is open, stages and validates changes
+before committing them, rolls back on failure, backs up the per-game config
+before first install, writes a manifest, refuses conflicting runtime or
+rendering mods, and does not touch saves.
+
+If you are migrating from the earlier standalone `Clear Rendering` and
+`XCDE QoL Patch` folders, use the migration command instead of deleting them
+manually:
+
+```powershell
+python tools/bionis.py migrate --dry-run
+python tools/bionis.py migrate
+```
+
+Migration moves the legacy folders to `eden/backups/bionis-enhanced/` outside
+the active load directory, installs Bionis Enhanced, and restores the legacy
+folders on uninstall.
 
 ## Repository layout
 
