@@ -1,6 +1,8 @@
 # Bionis Enhanced reference preset
 # These are per-game Eden overrides, not global emulator settings.
 # Values are strings because Eden INI files store them as text.
+# Enum names verified against the Eden settings definitions used for the
+# reference build.
 
 [game]
 title_id = "0100FF500E34A000"
@@ -8,18 +10,24 @@ version = "1.1.2"
 build_id = "92C78BB3DCBBC3F7A3CAF601D7B85F7A36C20907"
 
 [eden.renderer]
-# Eden AnisotropyMode enum: 0=Automatic, 1=Default, 2=2x, 3=4x, 4=8x, 5=16x
+# AnisotropyMode: 0=Automatic, 1=Default, 2=2x, 3=4x, 4=8x, 5=16x
 max_anisotropy = "5"
 
-# Reference values observed on the RTX 2080 SUPER test machine.
+# ResolutionSetup: 3=1x, 6=2x, 9=4x
 resolution_setup = "6"
+
+# ScalingFilter: 7=Area, 4=Lanczos, 6=FSR, 2=Bicubic
 scaling_filter = "7"
-fsr_sharpening_slider = "27"
+
+# AntiAliasing: 0=None, 1=FXAA, 2=SMAA
 anti_aliasing = "0"
+
+# VSyncMode: 0=Immediate, 1=Mailbox, 2=Fifo, 3=FifoRelaxed
 use_vsync = "2"
 
 # Bionis Enhanced non-goal: no generated frames.
 frame_gen = "false"
 
 [eden.system]
+# ConsoleMode: 0=Handheld, 1=Docked
 use_docked_mode = "1"

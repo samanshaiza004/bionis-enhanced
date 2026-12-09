@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import shutil
 import tempfile
 import unittest
@@ -156,6 +157,24 @@ class BionisTests(unittest.TestCase):
         restored = self.config.read_text(encoding="utf-8")
         self.assertIn("max_anisotropy\\use_global=true", restored)
         self.assertNotIn("max_anisotropy=5", restored)
+
+    def test_reinstall_removes_obsolete_setting(self):
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        manifest_path = bionis.manifest_path(self.eden)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["settings"].append({
+            "section": "Renderer", "key": "fsr_sharpening_slider", "value": "27"
+        })
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        text = self.config.read_text(encoding="utf-8")
+        text = text.replace(
+            "[System]",
+            "fsr_sharpening_slider\\use_global=false\nfsr_sharpening_slider=27\n\n[System]",
+        )
+        write_raw(self.config, text)
+        self.assertEqual(bionis.main(self.install_args()), 0)
+        result = self.config.read_text(encoding="utf-8")
+        self.assertNotIn("fsr_sharpening_slider", result)
 
     def test_skip_runtime_reinstall_removes_exefs(self):
         self.assertEqual(bionis.main(self.install_args()), 0)

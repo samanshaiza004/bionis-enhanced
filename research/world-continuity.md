@@ -50,16 +50,41 @@ XenoMods (`BlockBuilder57/xenomods`) is MIT and supports XCDE, but it occupies
 runtime module without integration. Use it for symbol/framework research, not
 as a second simultaneous runtime.
 
+## M2 experiment sequence
+
+The first deliverable is an explanation of **why an NPC disappears**, not a
+patch.
+
+| Step | Question | Evidence |
+|---|---|---|
+| M2.0 | At what distance does a known NPC disappear? | matched camera/position captures |
+| M2.1 | Does the actor remain resident when invisible? | actor manager state |
+| M2.2 | Does its schedule/AI continue while invisible? | simulation/update state |
+| M2.3 | Can render visibility be extended independently? | render submission path |
+| M2.4 | What do 1.25×, 1.5× and 2× cost? | CPU/GPU/frame-time measurements |
+| M2.5 | Can residual transitions fade instead of popping? | visual-only comparison |
+
+## Hard requirements
+
+- No changes to gameplay, aggro, quests, schedules or save behavior.
+- Preserve the existing 60 FPS experience on the reference RTX 2080 SUPER.
+- Every experimental change must be independently reversible.
+- No unlimited draw-distance target; start at 1.25–2×.
+- Runtime features must coordinate `subsdk9` ownership with timing.
+
 ## Proposed first experiment
 
-- Target a conservative 1.5–2× **NPC render visibility**, if a render-only
+- Target a conservative 1.25–2× **NPC render visibility**, if a render-only
   threshold can be isolated.
 - Add distance-based fade as a lower-risk follow-up.
 - Keep enemy aggro, quest triggers, schedules and simulation untouched.
 - Validate in Colony 9, Gaur Plain, Alcamoth and a populated town.
 - Capture matched camera positions before/after; compare NPC counts and
   frame-time cost.
+- Test Future Connected early rather than only at the end.
 
 ## Status
 
 No draw-distance implementation is included in Bionis Enhanced v0.1.0.
+Monado Reborn's NPC coverage is explicitly pending; its monster-only and
+foliage work is research reference, not a drop-in Eden feature.

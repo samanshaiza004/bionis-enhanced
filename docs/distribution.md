@@ -34,6 +34,12 @@ must **not** be published under GPL-2.0 as if that resolved the issue.
 
 Until one of these is cleared, the release contains no `runtime-v0.1.0.zip`.
 
+The upstream dual-license request is tracked at:
+
+```text
+https://github.com/makcimbx/xcde-qol-patch/issues/2
+```
+
 ## v0.1.0 artifacts
 
 Generate with:
@@ -45,10 +51,15 @@ python tools/package_release.py
 Expected source-only artifacts:
 
 ```text
-bionis-enhanced-v0.1.0.zip        installer, presets, docs, tests
-runtime-source-v0.1.0.tar.gz      complete pinned build sources
+rendering-core-v0.1.0.zip         standalone Clear Rendering core
+bionis-enhanced-v0.1.0.zip        full installer, presets, docs, tests
+runtime-source-v0.1.0.tar.gz      pristine pinned sources + integration source
 SHA256SUMS.txt                    release integrity
 ```
+
+Packaging uses explicit allowlists. The source archive comes from `git archive`
+of the pinned upstream commits, plus the guarded adapter/build files, and is
+audited for compiled artifacts before hashing.
 
 `--runtime-artifact` is intentionally opt-in and must not be used until the
 licensing blocker is cleared.

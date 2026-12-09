@@ -77,7 +77,8 @@ $provenance = [ordered]@{
         "subsdk9" = (Get-FileHash (Join-Path $out "subsdk9") -Algorithm SHA256).Hash.ToLower()
     }
 }
-$provenance | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out "provenance.json") -Encoding UTF8
+$provenanceJson = $provenance | ConvertTo-Json -Depth 6
+[System.IO.File]::WriteAllText((Join-Path $out "provenance.json"), $provenanceJson, [System.Text.UTF8Encoding]::new($false))
 Get-ChildItem $out -File | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
     Write-Output ("{0}  {1}" -f $hash.ToLower(), $_.Name)

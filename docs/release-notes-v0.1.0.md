@@ -4,33 +4,46 @@ Status: **source-only release candidate — HOLD pending runtime licensing**
 
 ## Included
 
+- `rendering-core-v0.1.0.zip`
+  - independent Clear Rendering core: patch spec, generator, presets, docs
 - `bionis-enhanced-v0.1.0.zip`
-  - installer, presets, docs, tests, Clear Rendering generator
+  - full installer, presets, docs, tests
 - `runtime-source-v0.1.0.tar.gz`
-  - pinned QoL and exlaunch sources
-  - guarded runtime adapter and build scripts
-  - licence files and provenance
+  - pristine pinned QoL and exlaunch sources via `git archive`
+  - guarded adapter, build script and provenance
+  - licence files and source manifest
 - `SHA256SUMS.txt`
 
 No compiled runtime is included.
 
-## Local artefact hashes
+## Integrity
 
-Generated on the reference machine:
+The release directory contains `SHA256SUMS.txt`. Hashes must be regenerated
+from the final tagged commit; do not copy hashes from an earlier build.
 
-```text
-7fb23421595b2ee4e98b6cba9c7941d0777b4ecc37a45dc99fa22e635ed240e6  bionis-enhanced-v0.1.0.zip
-540676917261bcde46b98ed1c64c456e8fde89785062c9c2fc9bb48d97afb3de  runtime-source-v0.1.0.tar.gz
-```
+## Archive audit
 
-Hashes are informational until the final release build is regenerated from the
-tagged commit.
+The packaging script:
+
+- uses an explicit allowlist for the installer and rendering-core archives
+- uses `git archive` for pristine upstream sources
+- adds the guarded integration source separately
+- refuses `main.npdm`, `subsdk9`, `.nso`, `.npdm`, `.elf`, object files and other
+  compiled artifacts
+- normalizes archive paths to POSIX
+- audits the generated source archive
+
+The source archive contains no compiled runtime files.
 
 ## Blocking issue
 
 The runtime combines Apache-2.0 QoL code with GPL-2.0-only exlaunch code.
 Apache-2.0 is not compatible with GPLv2 for a combined distribution. Do not
 publish `runtime-v0.1.0.zip` until a compatible licensing path is obtained.
+
+The preferred path is a dual-licence or GPL-2.0-compatible exception from the
+QoL Patch author. A GPL-2.0-or-later grant from exlaunch would also allow a
+GPLv3 distribution with complete source. Source-only remains the fallback.
 
 ## Reference validation
 

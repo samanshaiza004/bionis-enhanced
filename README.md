@@ -181,12 +181,15 @@ third_party/            licences and notices
 
 ## Roadmap
 
-- **M0** reference configuration — current
-- **M1** public distribution, installer, verification, rollback — scaffolded
-- **M2** world continuity: NPC visibility, vegetation/environment LOD research
-- **M3** rendering refinement
-- **M4** PC presentation: HUD, display pacing, ultrawide
-- **M5** full main-campaign + Future Connected validation
+- **M1.1** audit and release the independent rendering core
+- **M1.2** resolve runtime licensing and simplify distribution
+- **M1.3** cinematic timing and diagnostic improvements
+- **M2** NPC and monster visibility research
+- **M2.5** vegetation continuity
+- **M3** Linux/AMD and Steam Deck compatibility
+- **M4** ultrawide, HUD anchoring, FOV
+- **M5** shadow stability and rendering refinement
+- **M6** full campaign and Future Connected acceptance
 
 ## Licence
 

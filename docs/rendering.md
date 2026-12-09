@@ -36,6 +36,24 @@ max_anisotropy = "5"
 
 Eden's enum is `0=Automatic, 1=Default, 2=2x, 3=4x, 4=8x, 5=16x`.
 
+## Eden enum names
+
+Verified against Eden's settings definitions:
+
+| Key | Value | Meaning |
+|---|---:|---|
+| `resolution_setup` | 3 | 1× |
+| `resolution_setup` | 6 | 2× |
+| `resolution_setup` | 9 | 4× |
+| `scaling_filter` | 7 | Area |
+| `scaling_filter` | 4 | Lanczos |
+| `scaling_filter` | 6 | FSR |
+| `anti_aliasing` | 0 | None |
+| `anti_aliasing` | 2 | SMAA |
+
+The reference preset uses 2× resolution, Area scaling, no AA and 16× AF. The
+FSR sharpening slider is omitted because it is inactive for the Area filter.
+
 ## Not done
 
 - No artificial sharpening is added.

@@ -31,6 +31,7 @@ PRESET = ROOT / "presets" / "reference.toml"
 RUNTIME_LOCAL = ROOT / "mods" / "runtime" / "exefs"
 
 BUILD_ID = "92C78BB3DCBBC3F7A3CAF601D7B85F7A36C20907"
+BASE_V0_BUILD_ID = "2E071B4562D6656BA316306D9401698DA5E68DE7"
 LEGACY_MODS = ("Clear Rendering", "XCDE QoL Patch")
 
 
@@ -231,6 +232,25 @@ def set_override(text: str, section: str, key: str, value: str) -> str:
     return newline.join(lines).rstrip("\r\n") + newline
 
 
+def remove_override(text: str, section: str, key: str) -> str:
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines()
+    bounds = find_section(lines, section)
+    if bounds is None:
+        return text
+    start, end = bounds
+    keys = {key, f"{key}\\use_global", f"{key}\\default"}
+    filtered = []
+    for line in lines[start + 1 : end]:
+        stripped = line.strip()
+        lhs = stripped.split("=", 1)[0].strip() if "=" in stripped else stripped
+        if lhs in keys:
+            continue
+        filtered.append(line)
+    lines = lines[: start + 1] + filtered + lines[end:]
+    return newline.join(lines).rstrip("\r\n") + newline
+
+
 def install_overrides(text: str, preset: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
     values: list[dict[str, str]] = []
     for section_name, section_key in (("Renderer", "renderer"), ("System", "system")):
@@ -366,6 +386,13 @@ def stage_install(
         shutil.copy2(config_path, pre_config)
     config_text = read_text(config_path) if config_existed else ""
     config_text, settings = install_overrides(config_text, preset)
+    if previous:
+        new_keys = {(item["section"], item["key"]) for item in settings}
+        for old in previous.get("settings", []):
+            if (old.get("section"), old.get("key")) not in new_keys:
+                config_text = remove_override(
+                    config_text, old.get("section", ""), old.get("key", "")
+                )
     config_stage = staging / "config.ini"
     write_text(config_stage, config_text)
 
@@ -671,6 +698,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     log_path = Path(args.log).expanduser() if args.log else eden_dir / "log" / "eden_log.txt"
     manifest = load_manifest(eden_dir)
     checks: list[tuple[str, bool]] = []
+    base_program_seen = False
     checks.append(("manifest present", manifest is not None))
     if manifest:
         target = mod_dir(eden_dir)
@@ -713,6 +741,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                     break
         checks.append(("recent ExeFS patch entry", patch_index is not None))
         recent = "\n".join(lines[patch_index:]) if patch_index is not None else ""
+        base_program_seen = f"build_id={BASE_V0_BUILD_ID}, name=main" in recent
         checks.extend([
             ("update ExeFS applied", "ExeFS: Update" in recent and "applied successfully" in recent),
             ("v1.1.2 main Build ID", f"build_id={BUILD_ID}, name=main" in recent),
@@ -732,7 +761,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
         print(("PASS  " if ok else "FAIL  ") + name)
         failed = failed or not ok
     if failed:
-        print("\nVerification failed. See docs/compatibility.md.")
+        if base_program_seen:
+            print(
+                "\nDiagnostic: Eden loaded the base v0 main image, so the update "
+                "ExeFS is not active. Possible causes include an update/Add-on "
+                "being disabled, a missing update installation, or a mis-encoded "
+                "title-key entry. This check does not assume a single cause."
+            )
+        print("Verification failed. See docs/compatibility.md.")
         return 1
     scope = "runtime-enabled" if manifest and manifest.get("runtime", {}).get("installed") else "rendering-only"
     print(f"\nVerification passed ({scope}). Not a full campaign claim.")

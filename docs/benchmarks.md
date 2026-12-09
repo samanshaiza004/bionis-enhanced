@@ -12,9 +12,10 @@
 ## Reference settings
 
 Per-game Eden settings are defined in
-[presets/reference.toml](../presets/reference.toml): 16× AF, resolution preset
-6, scaling filter 7, FSR sharpening 27, AA off, VSync 2, docked mode, frame
-generation disabled.
+[presets/reference.toml](../presets/reference.toml): 16× AF, 2× resolution
+(`resolution_setup=6`), Area scaling (`scaling_filter=7`), AA off, VSync 2,
+docked mode, frame generation disabled. No FSR sharpening override is applied;
+FSR sharpening is inactive when the Area filter is selected.
 
 ## Observed reference results
 
@@ -26,7 +27,7 @@ generation disabled.
 | QoL runtime on correct Program | Title screen and menu, 60 FPS |
 | QoL runtime + 16× AF + Clear Rendering | Title screen, 60 FPS |
 | New Game loading transition | 60 FPS |
-| Opening cinematic | Observed 60 FPS; 30 FPS policy not proven |
+| Opening cinematic | Observed 60 FPS presentation; playback-speed validation pending |
 | Wrong Program + guarded runtime | Hooks refused, ~31 FPS, no crash |
 | `bionis.py verify` after live migration | Passed all checks |
 | First boot after per-game resolution/filter change | 3,187 pipelines compiled; several minutes before title |
@@ -34,6 +35,10 @@ generation disabled.
 The reference playtest reported satisfactory combat/UI timing, transitions,
 audio sync, save/load and frame pacing. Those are **reference-machine
 observations**, not a full-campaign compatibility guarantee.
+
+Cinematic presentation FPS is not the acceptance criterion by itself. See
+[cutscene-validation.md](cutscene-validation.md) for the duration, simulation
+delta, unique-frame and audio-sync protocol.
 
 ## Pending measurements
 
