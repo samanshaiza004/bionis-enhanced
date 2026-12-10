@@ -21,6 +21,51 @@ NvnWindowAcquireTexture gOrigWindowAcquireTexture = nullptr;
 NvnWindowSetPresentInterval gOrigWindowSetPresentInterval = nullptr;
 void* gLastWindow = nullptr;
 
+#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
+using NvnReportCounter = void (*)(void* commandBuffer, int type, std::uint64_t* out);
+NvnReportCounter gOrigReportCounter = nullptr;
+bool gM2OcclusionPatched = false;
+bool gM2ProbeLogged = false;
+
+extern "C" void M2ReportCounterHook(void* commandBuffer, int type, std::uint64_t* out) {
+    if (gOrigReportCounter != nullptr) {
+        gOrigReportCounter(commandBuffer, type, out);
+    }
+    if (type == 1 && out != nullptr) {
+        // XCDE's samples-passed query result. Force "visible" for the
+        // diagnostic build; preserve the timestamp word written by Eden.
+        out[0] = 1ULL << 20;
+    }
+}
+
+void installM2OcclusionHooks(std::uintptr_t mainBase) {
+    if (gM2OcclusionPatched) {
+        return;
+    }
+    // MAIN+0x13F0980 is the resolver's pointer-to-pfnc cell for
+    // nvnCommandBufferReportCounter.
+    auto* const cell = reinterpret_cast<void**>(mainBase + 0x013F0980);
+    if (!gM2ProbeLogged) {
+        Logging.Log(EXL_LOG_PREFIX "[m2] ReportCounter cell=%p value=%p",
+                    reinterpret_cast<void*>(cell), *cell);
+        gM2ProbeLogged = true;
+    }
+    if (*cell == nullptr) {
+        return;
+    }
+    auto* const slot = static_cast<void**>(*cell);
+    if (*slot == nullptr || *slot == reinterpret_cast<void*>(&M2ReportCounterHook)) {
+        return;
+    }
+    gOrigReportCounter = reinterpret_cast<NvnReportCounter>(*slot);
+    *slot = reinterpret_cast<void*>(&M2ReportCounterHook);
+    gM2OcclusionPatched = true;
+    Logging.Log(EXL_LOG_PREFIX
+                "[m2] occlusion diagnostic installed: ReportCounter orig=%p",
+                reinterpret_cast<void*>(gOrigReportCounter));
+}
+#endif
+
 template <typename T>
 T* ptrAt(std::uintptr_t mainBase, std::uintptr_t offset) {
     return reinterpret_cast<T*>(mainBase + offset);
@@ -137,6 +182,9 @@ HOOK_DEFINE_TRAMPOLINE(GetMeasuredDeltaHook) {
     static float Callback() {
         const float measuredDelta = Orig();
         const auto mainBase = exl::util::modules::GetTargetStart();
+#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
+        installM2OcclusionHooks(mainBase);
+#endif
         const auto decision = xcde::qol::chooseTiming(mainBase, measuredDelta, kConfig);
 
         xcde::qol::setLayerFrameRate(mainBase, decision.framesPerSecond, decision.deltaSeconds);
@@ -201,7 +249,11 @@ HOOK_DEFINE_TRAMPOLINE(IsAutoReductionHook) {
 HOOK_DEFINE_TRAMPOLINE(NvnResolverHook) {
     static void Callback(void* getProc, void* device) {
         Orig(getProc, device);
-        installNvnPresentHooks(exl::util::modules::GetTargetStart());
+        const auto mainBase = exl::util::modules::GetTargetStart();
+#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
+        installM2OcclusionHooks(mainBase);
+#endif
+        installNvnPresentHooks(mainBase);
     }
 };
 
@@ -248,6 +300,10 @@ extern "C" void exl_main(void* x0, void* x1) {
         "SetVSync", mainBase, xcde::qol::offsets::dev_graph::SetVSync,
         kSetVSyncPrologue);
 
+#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
+    installM2OcclusionHooks(mainBase);
+#endif
+
     if constexpr (xcde::qol::config::kForceAutoReduction) {
         InstallGuarded<SetVariableResolutionHook>(
             "SetVariableResolution", mainBase,
@@ -264,11 +320,17 @@ extern "C" void exl_main(void* x0, void* x1) {
             "IsAutoReduction", mainBase, xcde::qol::offsets::drs::IsAutoReduction,
             kIsAutoReductionPrologue);
     }
+#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
+    InstallGuarded<NvnResolverHook>(
+        "NvnResolver (M2 occlusion diagnostic)", mainBase,
+        xcde::qol::offsets::nvn::Resolver, kNvnResolverPrologue);
+#else
     if constexpr (xcde::qol::config::kForceNvnPresentInterval) {
         InstallGuarded<NvnResolverHook>(
             "NvnResolver", mainBase, xcde::qol::offsets::nvn::Resolver,
             kNvnResolverPrologue);
     }
+#endif
 }
 
 extern "C" NORETURN void exl_exception_entry() {

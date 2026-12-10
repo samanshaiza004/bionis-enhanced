@@ -50,6 +50,14 @@ XenoMods (`BlockBuilder57/xenomods`) is MIT and supports XCDE, but it occupies
 runtime module without integration. Use it for symbol/framework research, not
 as a second simultaneous runtime.
 
+## Occlusion-query lead
+
+Before changing distance tables, rule out the emulator's samples-passed query
+path. XCDE uses those counters to cull field characters, and Eden's
+`RasterizerVulkan::ResetCounter` does not currently handle
+`QueryType::SamplesPassed`. See [m2-occlusion.md](m2-occlusion.md) for the
+source audit, diagnostic hook and observed boot-stage blocker.
+
 ## M2 experiment sequence
 
 The first deliverable is an explanation of **why an NPC disappears**, not a

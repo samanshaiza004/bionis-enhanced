@@ -5,7 +5,8 @@ param(
     [string]$QolRepo = "https://github.com/makcimbx/xcde-qol-patch.git",
     [string]$QolCommit = "de93c4bd67e3906f61f86cc72ed0d6a637dbbe91",
     [string]$ExlaunchRepo = "https://github.com/shadowninja108/exlaunch.git",
-    [string]$ExlaunchCommit = "f698816d6e198afb0029ad5c07d55e7017a620fe"
+    [string]$ExlaunchCommit = "f698816d6e198afb0029ad5c07d55e7017a620fe",
+    [switch]$M2OcclusionDiagnostic
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,6 +45,13 @@ Copy-Item (Join-Path $root "mods\runtime\src\main.cpp") (Join-Path $qol "src\exl
     -NvnPresentPolicy Disabled `
     -DrsPolicy Disabled
 
+if ($M2OcclusionDiagnostic) {
+    $configMk = Join-Path $ex "config.mk"
+    $content = Get-Content -LiteralPath $configMk -Raw
+    $content = $content -replace '(?m)^(CXX_FLAGS\s*:=.*)$', '$1 -DBIONIS_M2_OCCLUSION_DIAGNOSTIC'
+    Set-Content -LiteralPath $configMk -Value $content -NoNewline
+}
+
 $exUnix = (& $bash -lc "cygpath -u '$ex'").Trim()
 & $bash -lc "source /etc/profile.d/devkit-env.sh; cd '$exUnix' && make clean && make -j4"
 if ($LASTEXITCODE -ne 0) { throw "runtime build failed" }
@@ -70,6 +78,7 @@ $provenance = [ordered]@{
     vsync_policy = "Interval1"
     nvn_present_policy = "Disabled"
     drs_policy = "Disabled"
+    m2_occlusion_diagnostic = [bool]$M2OcclusionDiagnostic
     toolchain = $toolchain
     cxx_flags = (Select-String -Path (Join-Path $ex "config.mk") -Pattern "^CXX_FLAGS").Line
     artifacts = [ordered]@{
