@@ -249,11 +249,10 @@ HOOK_DEFINE_TRAMPOLINE(IsAutoReductionHook) {
 HOOK_DEFINE_TRAMPOLINE(NvnResolverHook) {
     static void Callback(void* getProc, void* device) {
         Orig(getProc, device);
-        const auto mainBase = exl::util::modules::GetTargetStart();
-#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
-        installM2OcclusionHooks(mainBase);
-#endif
-        installNvnPresentHooks(mainBase);
+        // Do not add the M2 ReportCounter slot probe here. Hooking this
+        // resolver stalls boot at NVDRV/VI initialization; the M2 diagnostic
+        // patches from the measured-delta callback instead.
+        installNvnPresentHooks(exl::util::modules::GetTargetStart());
     }
 };
 
@@ -320,17 +319,11 @@ extern "C" void exl_main(void* x0, void* x1) {
             "IsAutoReduction", mainBase, xcde::qol::offsets::drs::IsAutoReduction,
             kIsAutoReductionPrologue);
     }
-#ifdef BIONIS_M2_OCCLUSION_DIAGNOSTIC
-    InstallGuarded<NvnResolverHook>(
-        "NvnResolver (M2 occlusion diagnostic)", mainBase,
-        xcde::qol::offsets::nvn::Resolver, kNvnResolverPrologue);
-#else
     if constexpr (xcde::qol::config::kForceNvnPresentInterval) {
         InstallGuarded<NvnResolverHook>(
             "NvnResolver", mainBase, xcde::qol::offsets::nvn::Resolver,
             kNvnResolverPrologue);
     }
-#endif
 }
 
 extern "C" NORETURN void exl_exception_entry() {

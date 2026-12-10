@@ -5,6 +5,10 @@
   Reborn PR findings and licensing boundaries
 - [M2 occlusion baseline](m2-occlusion.md) — samples-passed query lead, Eden
   reset-path audit and diagnostic prototype
+- [M2 in-game test harness](m2-harness.md) — TAS input, capture, contact sheets
+  and the safe baseline procedure
+- [NPC pop-in](npc-pop.md) — per-map `FLD_maplist.npc_release_r` radius, local
+  A/B status, safe change boundaries and implementation options
 
 Research notes are not implementation promises. Any runtime patch must pass the
 same Build ID, prologue guard, conflict and gameplay validation requirements as

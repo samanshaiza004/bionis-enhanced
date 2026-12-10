@@ -50,13 +50,32 @@ XenoMods (`BlockBuilder57/xenomods`) is MIT and supports XCDE, but it occupies
 runtime module without integration. Use it for symbol/framework research, not
 as a second simultaneous runtime.
 
-## Occlusion-query lead
+## NPC release-radius lead
 
-Before changing distance tables, rule out the emulator's samples-passed query
-path. XCDE uses those counters to cull field characters, and Eden's
-`RasterizerVulkan::ResetCounter` does not currently handle
-`QueryType::SamplesPassed`. See [m2-occlusion.md](m2-occlusion.md) for the
-source audit, diagnostic hook and observed boot-stage blocker.
+XCDE v1.1.2 does not use Xenoblade 2's `FLD_NpcPop`. The per-map distance is
+`FLD_maplist.npc_release_r` in `bdat_common.bdat`, a single `u8`. Every map,
+including Colony 9 `ma0101`, is **50**. The NPC definitions are in
+`FLD_npclist`, and map placement/schedules are in `markerlistNNNN`.
+
+`npc_release_r` is the map's NPC release radius. The uniform value of 50 fits the
+observed town pop-in when NPCs cross the boundary. The XCDE NSO also contains
+`game::BdatFldNpclist`, `game::GimmickNpc`, `GimmickNpcUpdater` and
+`BehaviorNpc::setVisible`, confirming the spawn/visibility path. See
+[npc-pop.md](npc-pop.md) for the table evidence, safe change boundaries and
+implementation options.
+
+Monado Reborn's `T-ENEMY-DISTANCE` scales `FLD_maplist` monster thresholds only,
+which matches its documented "NPC coverage pending" status.
+
+## Occlusion-query audit (corrected)
+
+An earlier note claimed Eden's `RasterizerVulkan::ResetCounter` was missing
+`SamplesPassed`. That was an enum mismatch: `SamplesPassed` belongs to the
+legacy `VideoCore::QueryType`, while `ResetCounter` uses the Maxwell
+`VideoCommon::QueryType`. XCDE's clear-report path maps to `ZPassPixelCount64`,
+which Eden handles. Occlusion is therefore not confirmed as the cause. See
+[m2-occlusion.md](m2-occlusion.md) for the audit, the unsafe resolver-hook
+experiment and the in-game baseline.
 
 ## M2 experiment sequence
 
@@ -65,7 +84,9 @@ patch.
 
 | Step | Question | Evidence |
 |---|---|---|
-| M2.0 | At what distance does a known NPC disappear? | matched camera/position captures |
+| M2.0 | What is `FLD_maplist.npc_release_r` for each map? | extracted bdat table |
+| M2.0a | Is the release radius also the render-visibility distance? | local 50 → 100 A/B test |
+| M2.0b | At what distance does a known NPC disappear? | matched camera/position captures |
 | M2.1 | Does the actor remain resident when invisible? | actor manager state |
 | M2.2 | Does its schedule/AI continue while invisible? | simulation/update state |
 | M2.3 | Can render visibility be extended independently? | render submission path |
