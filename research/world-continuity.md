@@ -73,9 +73,10 @@ An earlier note claimed Eden's `RasterizerVulkan::ResetCounter` was missing
 `SamplesPassed`. That was an enum mismatch: `SamplesPassed` belongs to the
 legacy `VideoCore::QueryType`, while `ResetCounter` uses the Maxwell
 `VideoCommon::QueryType`. XCDE's clear-report path maps to `ZPassPixelCount64`,
-which Eden handles. Occlusion is therefore not confirmed as the cause. See
-[m2-occlusion.md](m2-occlusion.md) for the audit, the unsafe resolver-hook
-experiment and the in-game baseline.
+which Eden handles. Occlusion is therefore not confirmed as the cause of the
+distance pop-in. See [m2-occlusion.md](m2-occlusion.md) for the audit, the unsafe
+resolver-hook experiment and the in-game baseline. The separate angle-dependent
+stall-NPC disappearance is tracked in [angle-culling.md](angle-culling.md).
 
 ## M2 experiment sequence
 

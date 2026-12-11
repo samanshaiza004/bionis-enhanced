@@ -32,10 +32,38 @@ Still to prove:
 - whether the actor remains simulated between the render and release distances;
 - whether the value is in metres or another world unit.
 
-A local-only LayeredFS override changed `npc_release_r` for Colony 9 from 50 to
-100. The save loaded and the Commercial District rendered normally at 60 FPS.
-The same-path stock-vs-100 distance comparison is still pending; no claim is made
-that the override removes pop-in. The override was removed after the test.
+## Delivery status: negative result (2026-12-10)
+
+A local-only LayeredFS file at `<mod>/romfs/bdat/bdat_common.bdat` was tested.
+Two positive controls were changed for `ma0101`:
+
+- `minimap_rate` 25 -> 200
+- `map_caption` 2 -> 1
+
+Each was loaded after a full Eden restart, and the auto-save was reloaded. Neither
+produced a visible change in the minimap or the “Commercial District” location
+label. Eden still logs `LayeredFS patches applied successfully`.
+
+The override is therefore **not confirmed to be consumed**. Possible causes:
+
+- the v1.1.2 update RomFS carries or shadows `bdat_common.bdat`;
+- LayeredFS does not override this bdat path;
+- the game reads the table from a different source or a boot-time cache.
+
+Do not run or interpret an NPC-distance A/B until the effective bdat source is
+identified. The earlier 50 -> 100 run also rendered normally, but that is not
+evidence that the value was consumed.
+
+## Local patch generator
+
+`tools/bdat_npc_release.py` is an experimental, local-only tool. It validates
+the `FLD_maplist` / `npc_release_r` type (scalar u8), the map row `id_name`, and
+the expected stock value before writing `<mod>/romfs/bdat/bdat_common.bdat`.
+
+It was validated byte-for-byte against the base bdat: row `ma0101`, file offset
+`0x146cc`, `npc_release_r` at `0x146d9`, 50 -> 100. The modified file hash is
+stable at `5560cebd…`. The tool does not ship game data and is not part of the
+release runtime.
 
 ## Sibling Xenoblade 2 table
 

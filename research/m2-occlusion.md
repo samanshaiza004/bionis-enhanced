@@ -32,6 +32,10 @@ occlusion lead is **unproven**, not supported by that omission.
 NPC pop-in may still be occlusion-related through query latency or ordering, but
 the distance tables remain an equally plausible cause.
 
+A separate, clearly reproducible symptom is the **angle-dependent** disappearance
+of stall NPCs in the Commercial District. That is being investigated as an
+occlusion-cull issue in [angle-culling.md](angle-culling.md).
+
 ## Diagnostic implementation
 
 A compile-time diagnostic exists in the runtime source:

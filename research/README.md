@@ -9,6 +9,8 @@
   and the safe baseline procedure
 - [NPC pop-in](npc-pop.md) — per-map `FLD_maplist.npc_release_r` radius, local
   A/B status, safe change boundaries and implementation options
+- [Angle-dependent NPC culling](angle-culling.md) — stall NPCs vanishing with
+  camera height/angle, occlusion-cull diagnosis and repro requirements
 
 Research notes are not implementation promises. Any runtime patch must pass the
 same Build ID, prologue guard, conflict and gameplay validation requirements as
