@@ -57,6 +57,26 @@ the `runtime-source` archive. Upstream QoL documentation remains Apache-2.0.
 - Reference gameplay/cutscene/audio/save-load/frame-pacing observations are
   recorded separately from full-campaign validation.
 
+## Cinematic validation (focused stock-vs-enhanced)
+
+The New Game opening cutscene was recorded twice with identical scripted
+inputs: once on the release runtime (60 FPS presentation), once with the
+runtime and rendering override removed (stock 30 FPS).
+
+- From the narrated opening onward (first narration scene through the
+  Sword Valley duel), the two recordings are **beat-for-beat identical in wall
+  time**: narration start to duel flash = +22 s in both, with every intermediate
+  beat (narration end, dim dip, duel flash) at the same offsets.
+- The static Monado-emblem screen ahead of the narration ran ~9 s under the
+  enhanced build versus ~13 s under stock. That phase contains no narrated or
+  timed content; the difference is consistent with presentation frame rate and
+  boot state rather than cutscene timing.
+- Limitation: screen capture has no audio stream, so audio synchronization was
+  assessed by beat alignment of the narrated scenes rather than by direct
+  audio comparison.
+- Presentation during the enhanced cutscene is not required to be 30 FPS;
+  playback correctness is the acceptance criterion.
+
 ## Not included
 
 - No game content, ROMs, keys, firmware, saves or extracted assets
