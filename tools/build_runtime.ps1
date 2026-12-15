@@ -54,6 +54,16 @@ if ($content -notmatch [regex]::Escape('-ffile-prefix-map=')) {
     Set-Content -LiteralPath $configMk -Value $content -NoNewline
 }
 
+# Make the NSO header deterministic: the linker build-id hashes the whole ELF,
+# including non-allocated debug sections, which otherwise leaks build-path
+# differences into the NSO hash.
+$specs = Join-Path $ex "misc\specs\module.specs"
+$specsContent = Get-Content -LiteralPath $specs -Raw
+if ($specsContent -match '--build-id=sha1') {
+    $specsContent = $specsContent -replace '--build-id=sha1', '--build-id=none'
+    Set-Content -LiteralPath $specs -Value $specsContent -NoNewline
+}
+
 if ($M2OcclusionDiagnostic) {
     $configMk = Join-Path $ex "config.mk"
     $content = Get-Content -LiteralPath $configMk -Raw

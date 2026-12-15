@@ -52,6 +52,14 @@ if ($content -notmatch [regex]::Escape('-ffile-prefix-map=')) {
     Set-Content -LiteralPath $configMk -Value $content -NoNewline
 }
 
+# Make the NSO header deterministic (must match tools/build_runtime.ps1).
+$specs = Join-Path $ex "misc\specs\module.specs"
+$specsContent = Get-Content -LiteralPath $specs -Raw
+if ($specsContent -match '--build-id=sha1') {
+    $specsContent = $specsContent -replace '--build-id=sha1', '--build-id=none'
+    Set-Content -LiteralPath $specs -Value $specsContent -NoNewline
+}
+
 $exUnix = (& $bash -lc "cygpath -u '$ex'").Trim()
 & $bash -lc "source /etc/profile.d/devkit-env.sh; cd '$exUnix' && make clean && make -j4"
 if ($LASTEXITCODE -ne 0) { throw "runtime build failed" }

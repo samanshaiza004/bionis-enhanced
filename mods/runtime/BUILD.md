@@ -80,13 +80,14 @@ Pass that directory to the installer as `--runtime-dir`.
 ## Reproducibility note
 
 Clean rebuilds from the pinned sources are **byte-deterministic** on the
-reference toolchain: two consecutive `make clean && make` runs produced
-identical `subsdk9` binaries.
+reference toolchain and independent of the build directory:
 
-The build normalizes embedded paths with `-ffile-prefix-map=$(CURDIR)=.`, so the
-binary does not depend on the absolute build directory. This is what makes a
-rebuilt-from-source-archive binary match the shipped release byte-for-byte
-(exlaunch assert macros would otherwise embed `__FILE__` with the build path).
+- `-ffile-prefix-map` normalizes embedded `__FILE__` paths, so the binary does
+  not contain the absolute build directory.
+- The linker `--build-id=sha1` is replaced with `--build-id=none`; GNU ld hashes
+  the whole ELF for the build id, which otherwise leaks debug-section
+  differences (path strings) into the NSO header even though debug sections are
+  not part of the loaded image.
 
 Changing even comment lines in `mods/runtime/src/main.cpp` still changes the
 `subsdk9` hash, because embedded `__LINE__` strings shift. When comparing
