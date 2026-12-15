@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Package Bionis Enhanced release artifacts.
 
-Default output is source-only. Compiled runtime binaries are never included
-unless --runtime-artifact is passed after licensing clearance.
+Pass --runtime-artifact with the built runtime directory to include the compiled
+runtime in the installer archive (licensing cleared; combined runtime is
+GPL-2.0-only). Omit it for a source-only package.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import hashlib
 import io
 import json
 import posixpath
+import re
 import shutil
 import subprocess
 import tarfile
@@ -39,6 +41,7 @@ BAD_SUFFIXES = {
     ".o", ".obj", ".rar", ".tar", ".xci", ".zip",
 }
 BAD_NAMES = {"main.npdm", "main.nso", "subsdk9"}
+RUNTIME_FILES = ("main.npdm", "subsdk9", "provenance.json", "THIRD_PARTY_NOTICES.md")
 
 
 def sha256(path: Path) -> str:
@@ -96,6 +99,59 @@ def add_file(tf: tarfile.TarFile, path: Path, prefix: str) -> None:
     tf.add(path, arcname=posixpath.join(prefix, path.name))
 
 
+def expected_pins() -> tuple[str, str]:
+    """QoL and exlaunch pins declared in tools/build_runtime.ps1."""
+    script = (ROOT / "tools" / "build_runtime.ps1").read_text(encoding="utf-8")
+    qol = re.search(r'\$QolCommit\s*=\s*"([0-9a-f]{40})"', script)
+    ex = re.search(r'\$ExlaunchCommit\s*=\s*"([0-9a-f]{40})"', script)
+    if not qol or not ex:
+        raise SystemExit("Could not read pinned QoL/exlaunch commits from build_runtime.ps1")
+    return qol.group(1), ex.group(1)
+
+
+def validate_runtime(runtime_dir: Path) -> None:
+    for name in RUNTIME_FILES:
+        if not (runtime_dir / name).is_file():
+            raise SystemExit(f"Runtime artifact missing {name}: {runtime_dir}")
+
+    prov = json.loads((runtime_dir / "provenance.json").read_text(encoding="utf-8-sig"))
+    qol_pin, ex_pin = expected_pins()
+
+    if prov.get("version") != VERSION:
+        raise SystemExit(f"Runtime provenance version {prov.get('version')!r} != {VERSION!r}")
+    if prov.get("bionis_dirty"):
+        raise SystemExit("Runtime was built from a dirty Bionis Enhanced tree; rebuild clean")
+    if prov.get("m2_occlusion_diagnostic"):
+        raise SystemExit("Runtime was built with M2 diagnostic hooks enabled; rebuild without them")
+    if prov.get("qol_commit") != qol_pin:
+        raise SystemExit(f"Runtime QoL pin {prov.get('qol_commit')} != expected {qol_pin}")
+    if prov.get("exlaunch_commit") != ex_pin:
+        raise SystemExit(f"Runtime exlaunch pin {prov.get('exlaunch_commit')} != expected {ex_pin}")
+
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+    if prov.get("bionis_commit") != head:
+        raise SystemExit(f"Runtime Bionis commit {prov.get('bionis_commit')} != HEAD {head}")
+
+    artifacts = prov.get("artifacts") or {}
+    for name in ("main.npdm", "subsdk9"):
+        actual = sha256(runtime_dir / name)
+        if artifacts.get(name) != actual:
+            raise SystemExit(f"Runtime {name} hash mismatch vs provenance: "
+                             f"{artifacts.get(name)} != {actual}")
+
+
+def add_runtime(zf: zipfile.ZipFile, runtime_dir: Path) -> None:
+    for name in RUNTIME_FILES:
+        zf.write(runtime_dir / name, posixpath.join(f"bionis-enhanced/runtime", name))
+    lic = runtime_dir / "licenses"
+    if lic.is_dir():
+        for path in lic.rglob("*"):
+            if path.is_file():
+                zf.write(path, posixpath.join(
+                    "bionis-enhanced/runtime/licenses", path.relative_to(lic).as_posix()))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(DEFAULT_OUT))
@@ -108,8 +164,14 @@ def main() -> int:
     out.mkdir(parents=True)
 
     installer_zip = out / f"bionis-enhanced-v{VERSION}.zip"
+    runtime_dir = Path(args.runtime_artifact).resolve() if args.runtime_artifact else None
+    if runtime_dir is not None:
+        validate_runtime(runtime_dir)
     with zipfile.ZipFile(installer_zip, "w", zipfile.ZIP_DEFLATED) as zf:
         add_allowed_tree(zf, ROOT, "bionis-enhanced", INSTALLER_FILES, INSTALLER_DIRS)
+        if runtime_dir is not None:
+            add_runtime(zf, runtime_dir)
+            print("Compiled runtime included; combined runtime is GPL-2.0-only.")
 
     rendering_zip = out / f"rendering-core-v{VERSION}.zip"
     with zipfile.ZipFile(rendering_zip, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -159,24 +221,6 @@ def main() -> int:
         tf.addfile(info, io.BytesIO(data))
 
     outputs = [installer_zip, rendering_zip, source_tar]
-    if args.runtime_artifact:
-        runtime_dir = Path(args.runtime_artifact).resolve()
-        for name in ("main.npdm", "subsdk9", "provenance.json"):
-            if not (runtime_dir / name).is_file():
-                raise SystemExit(f"Runtime artifact missing {name}: {runtime_dir}")
-        runtime_zip = out / f"runtime-v{VERSION}.zip"
-        with zipfile.ZipFile(runtime_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-            for name in ("main.npdm", "subsdk9", "provenance.json", "THIRD_PARTY_NOTICES.md"):
-                p = runtime_dir / name
-                if p.is_file():
-                    zf.write(p, posixpath.join(f"runtime-v{VERSION}", name))
-            lic = runtime_dir / "licenses"
-            if lic.is_dir():
-                for p in lic.rglob("*"):
-                    if p.is_file():
-                        zf.write(p, posixpath.join(f"runtime-v{VERSION}/licenses", p.relative_to(lic).as_posix()))
-        outputs.append(runtime_zip)
-        print("WARNING: compiled runtime included. Publish only after licensing clearance.")
 
     sums = out / "SHA256SUMS.txt"
     sums.write_text("".join(f"{sha256(p)}  {p.name}\n" for p in outputs), encoding="utf-8")

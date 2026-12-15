@@ -6,21 +6,28 @@ or endorsed by Nintendo or Monolith Soft.
 ## XCDE QoL Patch
 
 - Source: https://github.com/makcimbx/xcde-qol-patch
-- Licence: Apache License 2.0
-- Copyright 2026 XCDE QoL Patch contributors
-- The guarded runtime source in `mods/runtime/src/main.cpp` is derived from this
-  project. Preserve `third_party/xcde-qol-patch/LICENSE.md` and
-  `NOTICE.md` with redistributed builds.
+- Licence: `Apache-2.0 OR MIT`. The maintainer dual-licensed the original QoL
+  **source code** at
+  `894c6fd92578b7a91719896c53323b88f39572a7`, explicitly in response to this
+  project's request
+  (https://github.com/makcimbx/xcde-qol-patch/issues/2#issuecomment-7638953529).
+- Bionis Enhanced elects the **MIT** option for the QoL-derived guarded adapter
+  and its own modifications.
+- Upstream QoL **documentation** remains Apache-2.0 only. Third-party code,
+  including exlaunch, keeps its own licence.
+- Preserve `third_party/xcde-qol-patch/LICENSE.md` and `NOTICE.md` with
+  redistributed builds.
 
 ## exlaunch
 
 - Source: https://github.com/shadowninja108/exlaunch
 - Licence: GNU General Public License v2.0 **only** (headers specify version 2,
   without an "or later" grant).
-- The runtime build links exlaunch. A combined binary with the Apache-2.0 QoL
-  runtime is **not published** until a compatible licensing path is obtained.
-- See [docs/distribution.md](docs/distribution.md). The repository does not
-  commit compiled runtime binaries.
+- The compiled runtime links exlaunch and is distributed under
+  **GPL-2.0-only**, with the complete corresponding runtime source in
+  `runtime-source-v0.1.0.tar.gz`.
+- The QoL-derived adapter's MIT election (above) is GPL-2.0-compatible, so a
+  combined `subsdk9` may be published. See [docs/distribution.md](docs/distribution.md).
 
 ## Eden Emulator
 

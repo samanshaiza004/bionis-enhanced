@@ -37,6 +37,8 @@ after a second feature demonstrates the need.
 
 ## Build and distribution
 
-The combined runtime has a GPLv2-only/Apache-2.0 licensing blocker. The public
-v0.1.0 artifact is source-only. Do not add more compiled runtime features until
-the distribution path is resolved.
+The combined runtime is distributed under **GPL-2.0-only**: the QoL source is
+`Apache-2.0 OR MIT` and this project elects MIT, which is GPL-2.0-compatible
+with exlaunch. The complete corresponding source ships in the release. New
+compiled runtime features still need their own licence, guard and validation
+review before they are compiled in.

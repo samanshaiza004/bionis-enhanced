@@ -2,15 +2,27 @@
 
 ## Release status
 
-`v0.1.0` is a **source-only runtime release candidate** until the runtime
-licensing issue below is resolved. No compiled runtime binary is published.
+The runtime licensing blocker is **resolved**. `v0.1.0` is a compiled release
+candidate: the installer ships the built runtime together with its complete
+corresponding source.
 
-## Licensing finding
+## Licensing resolution
+
+Upstream granted the dual licence we asked for.
+
+- The original XCDE QoL Patch **source code** is `Apache-2.0 OR MIT`, changed at
+  `894c6fd92578b7a91719896c53323b88f39572a7` in response to this project's
+  request:
+  https://github.com/makcimbx/xcde-qol-patch/issues/2#issuecomment-7638953529
+- Bionis Enhanced elects the **MIT** option for the QoL-derived guarded adapter
+  and its own modifications.
+- Upstream QoL **documentation** remains Apache-2.0 only. Third-party code,
+  including exlaunch, keeps its own licence.
 
 The runtime combines:
 
-- Bionis Enhanced guarded adapter code (Apache-2.0, derived from XCDE QoL Patch)
-- XCDE QoL Patch runtime (Apache-2.0)
+- Bionis Enhanced guarded adapter code (MIT, derived from XCDE QoL Patch)
+- XCDE QoL Patch runtime (MIT option of `Apache-2.0 OR MIT`)
 - exlaunch (GPL-2.0-only)
 
 The exlaunch headers explicitly say:
@@ -19,22 +31,13 @@ The exlaunch headers explicitly say:
 GNU General Public License, version 2
 ```
 
-They do not grant "or later." Apache-2.0 is compatible with GPLv3, but not with
-GPLv2 for a combined distribution. Therefore the combined `subsdk9` runtime
-must **not** be published under GPL-2.0 as if that resolved the issue.
+They do not grant "or later." MIT is GPL-2.0-compatible, so the combined
+`subsdk9` runtime is distributed under **GPL-2.0-only**, together with the
+complete corresponding runtime source
+(`runtime-source-v0.1.0.tar.gz`). The source-only arrangement is no longer
+required.
 
-### Viable paths
-
-1. Obtain permission from the relevant copyright holders to distribute the
-   combined runtime under a GPL-2.0-compatible arrangement.
-2. Obtain a GPL-2.0-or-later grant for exlaunch, then distribute under GPLv3
-   with complete corresponding source.
-3. Keep the runtime source-only and let users build locally.
-4. Replace exlaunch with a permissively licensed loader in a future release.
-
-Until one of these is cleared, the release contains no `runtime-v0.1.0.zip`.
-
-The upstream dual-license request is tracked at:
+The dual-license request is recorded at:
 
 ```text
 https://github.com/makcimbx/xcde-qol-patch/issues/2
@@ -45,27 +48,25 @@ https://github.com/makcimbx/xcde-qol-patch/issues/2
 Generate with:
 
 ```powershell
-python tools/package_release.py
+python tools/package_release.py --runtime-artifact dist\runtime-0.1.0
 ```
 
-Expected source-only artifacts:
+Expected release artifacts:
 
 ```text
+bionis-enhanced-v0.1.0.zip        complete installer, presets, docs, compiled runtime
 rendering-core-v0.1.0.zip         standalone Clear Rendering core
-bionis-enhanced-v0.1.0.zip        full installer, presets, docs, tests
 runtime-source-v0.1.0.tar.gz      pristine pinned sources + integration source
 SHA256SUMS.txt                    release integrity
 ```
 
-Packaging uses explicit allowlists. The source archive comes from `git archive`
-of the pinned upstream commits, plus the guarded adapter/build files, and is
-audited for compiled artifacts before hashing.
+Packaging uses explicit allowlists for repository content. The source archive
+comes from `git archive` of the pinned upstream commits, plus the guarded
+adapter/build files, and is audited for stray compiled artifacts before hashing.
 
-`--runtime-artifact` is intentionally opt-in and must not be used until the
-licensing blocker is cleared.
-
-The source archive includes the pinned QoL and exlaunch checkouts, the guarded
-adapter source, build scripts, licence files and provenance.
+`--runtime-artifact` is the cleared path that adds the built `main.npdm`,
+`subsdk9`, provenance and licences to the installer archive. Without it the
+packaging stays source-only.
 
 ## What must never be distributed
 
@@ -97,8 +98,9 @@ no extracted game content.
 - installer, rollback, migration and uninstall tests pass
 - live migration verified
 - runtime config and hook logs verified
+- compiled runtime hash parity checked against the previous validated build
 - source archive and hashes produced
-- licence blocker documented and not bypassed
+- licensing resolution recorded and dependencies audited
 - reference gameplay acceptance recorded separately from full-campaign validation
 
 ## Full-campaign validation

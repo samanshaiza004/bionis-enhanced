@@ -1,20 +1,25 @@
 # v0.1.0 release candidate notes
 
-Status: **source-only release candidate — HOLD pending runtime licensing**
+Status: **compiled release candidate — licensing cleared, validation pending**
 
 ## Included
 
+- `bionis-enhanced-v0.1.0.zip`
+  - full installer, presets, docs, tests **and the compiled release runtime**
+  - runtime `main.npdm`, `subsdk9`, provenance and licence files
 - `rendering-core-v0.1.0.zip`
   - independent Clear Rendering core: patch spec, generator, presets, docs
-- `bionis-enhanced-v0.1.0.zip`
-  - full installer, presets, docs, tests
 - `runtime-source-v0.1.0.tar.gz`
   - pristine pinned QoL and exlaunch sources via `git archive`
   - guarded adapter, build script and provenance
   - licence files and source manifest
 - `SHA256SUMS.txt`
 
-No compiled runtime is included.
+The compiled runtime is distributed under **GPL-2.0-only**. Upstream granted
+`Apache-2.0 OR MIT` for the QoL source at
+`894c6fd92578b7a91719896c53323b88f39572a7`; Bionis Enhanced elects the MIT
+option, which is GPL-2.0-compatible. The complete corresponding runtime source
+is the `runtime-source` archive.
 
 ## Integrity
 
@@ -35,15 +40,13 @@ The packaging script:
 
 The source archive contains no compiled runtime files.
 
-## Blocking issue
+## Licensing
 
-The runtime combines Apache-2.0 QoL code with GPL-2.0-only exlaunch code.
-Apache-2.0 is not compatible with GPLv2 for a combined distribution. Do not
-publish `runtime-v0.1.0.zip` until a compatible licensing path is obtained.
-
-The preferred path is a dual-licence or GPL-2.0-compatible exception from the
-QoL Patch author. A GPL-2.0-or-later grant from exlaunch would also allow a
-GPLv3 distribution with complete source. Source-only remains the fallback.
+Resolved. The QoL source is dual-licensed `Apache-2.0 OR MIT`
+(`894c6fd92578b7a91719896c53323b88f39572a7`); Bionis Enhanced elects MIT, which
+is GPL-2.0-compatible with exlaunch's GPL-2.0-only grant. The combined runtime
+is distributed under **GPL-2.0-only** with the complete corresponding source in
+the `runtime-source` archive. Upstream QoL documentation remains Apache-2.0.
 
 ## Reference validation
 

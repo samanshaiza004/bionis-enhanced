@@ -3,7 +3,7 @@ param(
     [string]$OutputDir = (Join-Path $PSScriptRoot "..\.build\runtime-out"),
     [string]$MsysRoot = "C:\msys64",
     [string]$QolRepo = "https://github.com/makcimbx/xcde-qol-patch.git",
-    [string]$QolCommit = "de93c4bd67e3906f61f86cc72ed0d6a637dbbe91",
+    [string]$QolCommit = "894c6fd92578b7a91719896c53323b88f39572a7",
     [string]$ExlaunchRepo = "https://github.com/shadowninja108/exlaunch.git",
     [string]$ExlaunchCommit = "f698816d6e198afb0029ad5c07d55e7017a620fe",
     [switch]$M2OcclusionDiagnostic

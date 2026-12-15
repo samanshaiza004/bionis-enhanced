@@ -49,10 +49,10 @@ The log must show the update ExeFS and the v1.1.2 Build ID.
 containing the Bionis Enhanced commit, upstream QoL commit, exlaunch commit,
 compiler/toolchain versions, effective mode and policy flags, and SHA-256 hashes.
 
-The v0.1.0 public release is source-only while the exlaunch GPL-2.0-only /
-QoL Apache-2.0 licensing question is unresolved. Do not publish a combined
-runtime binary until a compatible path is cleared. See
-[distribution.md](distribution.md).
+The v0.1.0 release is compiled: the runtime is distributed under GPL-2.0-only
+after the QoL dual-license grant (`Apache-2.0 OR MIT`, MIT option selected).
+See [distribution.md](distribution.md) for the upstream permission and the
+artifact layout.
 
 Do not distribute game content or keys.
 

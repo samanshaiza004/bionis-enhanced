@@ -1,5 +1,7 @@
-// Derived from XCDE QoL Patch (Apache-2.0).
-// See third_party/xcde-qol-patch/LICENSE.md and NOTICE.md.
+// Derived from XCDE QoL Patch (Apache-2.0 OR MIT).
+// Bionis Enhanced elects the MIT option for this adapter and its own
+// modifications; see third_party/xcde-qol-patch/LICENSE.md, NOTICE.md and
+// docs/distribution.md.
 #include "lib.hpp"
 
 #include "xcde_qol/config.hpp"

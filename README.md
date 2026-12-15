@@ -44,7 +44,7 @@ plus safe packaging. World-continuity work is research-stage.
 | Verify Build ID / fail-safe hooks | Working |
 | Installer / rollback / uninstall | Working on reference setup |
 | Live migration / verification | Verified on reference setup |
-| Public runtime artifacts | **Held:** GPLv2-only/Apache-2.0 blocker; source-only builds |
+| Public runtime artifacts | **Unblocked:** dual-licence grant; compiled v0.1.0 candidate |
 | NPC draw distance / pop-in | **Research only — not solved** |
 | Vegetation / environment LOD | Research only |
 | Full main-campaign + Future Connected validation | Not complete |
@@ -76,7 +76,8 @@ replacement table to the user's own extracted `lib_nx.ini`.
 
 ### Runtime timing
 
-A guarded build of the Apache-2.0 XCDE QoL Patch runtime:
+A guarded build of the XCDE QoL Patch runtime (MIT option of
+`Apache-2.0 OR MIT`):
 
 - dynamic 30–60 FPS timing
 - engine VSync interval 1
