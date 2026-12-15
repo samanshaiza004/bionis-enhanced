@@ -1,7 +1,9 @@
 # Reproducible runtime build
 
-This is a source-only build. Bionis Enhanced does not commit compiled runtime
-binaries.
+This document is for **developers** rebuilding the runtime from source. Release
+users do not need it: the v0.1.0 installer archive bundles the compiled runtime
+under `bionis-enhanced/runtime/`, and ordinary installation does not require
+MSYS2, devkitPro or a compiler.
 
 ## 1. Toolchain
 
@@ -32,7 +34,7 @@ devkita64-newlib 4.6.0.20260123-4
 
 ```powershell
 git clone https://github.com/makcimbx/xcde-qol-patch.git qol
-git -C qol checkout de93c4bd67e3906f61f86cc72ed0d6a637dbbe91
+git -C qol checkout 894c6fd92578b7a91719896c53323b88f39572a7
 
 git clone https://github.com/shadowninja108/exlaunch.git exlaunch
 git -C exlaunch checkout f698816d6e198afb0029ad5c07d55e7017a620fe
@@ -77,7 +79,14 @@ Pass that directory to the installer as `--runtime-dir`.
 
 ## Reproducibility note
 
-The published upstream v0.1.0 release binary is not byte-identical to a rebuild
-with the current pinned toolchain (62,560 bytes released vs 62,097 bytes for an
-unmodified rebuild at `f698816`). Record the toolchain and source revisions used
-for any distributed build. Prefer source builds over opaque binaries.
+Clean rebuilds from the pinned sources are **byte-deterministic** on the
+reference toolchain: two consecutive `make clean && make` runs produced
+identical `subsdk9` binaries.
+
+Changing even comment lines in `mods/runtime/src/main.cpp` changes the
+`subsdk9` hash, because exlaunch assert macros embed `__FILE__`/`__LINE__`
+strings. This is documented content, not an executable difference: reverting a
+comment-only edit reproduced the previous binary hash exactly
+(`c1e80146…` → proven by rebuild). When comparing builds, treat embedded
+line-number strings as expected variation and compare against a rebuild of the
+same source, not against a different commit.

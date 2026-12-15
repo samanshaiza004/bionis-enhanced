@@ -85,9 +85,11 @@ A guarded build of the XCDE QoL Patch runtime (MIT option of
 - prologue checks before hooking
 - refuses to hook if the loaded Program is not the supported v1.1.2 image
 
-The runtime binary is not committed. It logs its effective mode, FPS range,
-movie-30 policy, VSync policy, DRS and NVN settings at startup. See
-[mods/runtime/README.md](mods/runtime/README.md) for pinned revisions and
+The runtime binary is not committed to the repository. The **release** bundles
+the compiled runtime under `mods/runtime/exefs/`, so `tools/bionis.py install`
+uses it automatically without `--runtime-dir`. The runtime logs its effective
+mode, FPS range, movie-30 policy, VSync policy, DRS and NVN settings at startup.
+See [mods/runtime/README.md](mods/runtime/README.md) for pinned revisions and
 reproducible build instructions, and [docs/installation.md](docs/installation.md)
 for runtime artifact provenance and hashes.
 
@@ -105,27 +107,27 @@ reference values are in [presets/reference.toml](presets/reference.toml).
 - Eden with LayeredExeFS support
 - Python 3.11+ for the installer
 - A local copy of the original `lib_nx.ini` extracted from your own game
-- A guarded runtime build, or the pinned build toolchain
+- The release archive `bionis-enhanced-v0.1.0.zip` (the compiled runtime is
+  bundled — no devkitPro, MSYS2 or compiler required)
 
 ### Steps
 
-1. Extract your own original `romfs/monolib/shader/lib_nx.ini`.
-2. Build/obtain the guarded runtime.
+1. Download and extract `bionis-enhanced-v0.1.0.zip`.
+2. Extract your own original `romfs/monolib/shader/lib_nx.ini`.
 3. Dry-run the installer:
 
 ```powershell
+cd bionis-enhanced
 python tools/bionis.py install `
   --source-ini "C:\path\to\original\lib_nx.ini" `
-  --runtime-dir "C:\path\to\guarded\exefs" `
   --dry-run
 ```
 
-4. Install:
+4. Install (the bundled compiled runtime is used automatically):
 
 ```powershell
 python tools/bionis.py install `
-  --source-ini "C:\path\to\original\lib_nx.ini" `
-  --runtime-dir "C:\path\to\guarded\exefs"
+  --source-ini "C:\path\to\original\lib_nx.ini"
 ```
 
 5. Launch Eden, then verify:
@@ -139,6 +141,9 @@ Uninstall:
 ```powershell
 python tools/bionis.py uninstall
 ```
+
+Developers who want to replace the bundled runtime can build per
+[mods/runtime/BUILD.md](mods/runtime/BUILD.md) and pass `--runtime-dir`.
 
 The installer refuses to run while Eden is open, stages and validates changes
 before committing them, rolls back on failure, backs up the per-game config

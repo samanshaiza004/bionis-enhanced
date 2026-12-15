@@ -60,5 +60,9 @@ the `runtime-source` archive. Upstream QoL documentation remains Apache-2.0.
 ## Not included
 
 - No game content, ROMs, keys, firmware, saves or extracted assets
-- No compiled runtime binary
+- No NPC / world-continuity enhancements (draw distance, monster and
+  vegetation distance remain stock behavior; research-stage only)
+- No broader hardware compatibility claims beyond the reference setup
+- No full main-campaign or Future Connected validation; this is an early,
+  reference-tested release
 - No claim of full-campaign compatibility

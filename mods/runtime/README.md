@@ -14,7 +14,7 @@ It provides:
 
 | Component | Revision |
 |---|---|
-| XCDE QoL Patch upstream | `de93c4bd67e3906f61f86cc72ed0d6a637dbbe91` (`v0.1.0`) |
+| XCDE QoL Patch upstream | `894c6fd92578b7a91719896c53323b88f39572a7` (dual-licensed `Apache-2.0 OR MIT`) |
 | Guard change | Bionis Enhanced `mods/runtime/src/main.cpp` |
 | exlaunch | `f698816d6e198afb0029ad5c07d55e7017a620fe` |
 | devkitA64 GCC | `16.1.0-1` |
@@ -47,6 +47,18 @@ packages, or an equivalent devkitA64 toolchain.
 
 ## Install
 
+Release users do not build the runtime: the installer archive bundles the
+compiled runtime, and installation needs only Python plus the user's own
+original `lib_nx.ini`:
+
+```powershell
+python tools/bionis.py install `
+  --source-ini "C:\path\to\original\lib_nx.ini"
+```
+
+`--runtime-dir` is only needed when replacing the bundled runtime with a locally
+built one:
+
 ```powershell
 python tools/bionis.py install `
   --source-ini "C:\path\to\original\lib_nx.ini" `
@@ -55,9 +67,12 @@ python tools/bionis.py install `
 
 ## Licensing status
 
-The adapter is derived from Apache-2.0 QoL code, while exlaunch is GPL-2.0-only.
-A combined compiled runtime is **not published** pending a compatible licensing
-arrangement. Build locally for personal use; see
+The QoL source is dual-licensed `Apache-2.0 OR MIT`
+(`894c6fd92578b7a91719896c53323b88f39572a7`); Bionis Enhanced elects the MIT
+option, which is GPL-2.0-compatible with exlaunch's GPL-2.0-only grant. The
+combined compiled runtime is distributed under **GPL-2.0-only** with the
+complete corresponding source in the release's `runtime-source` archive.
+Upstream QoL documentation remains Apache-2.0. See
 [docs/distribution.md](../../docs/distribution.md).
 
 ## Important

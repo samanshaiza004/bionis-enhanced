@@ -123,6 +123,14 @@ def validate_runtime(runtime_dir: Path) -> None:
         raise SystemExit("Runtime was built from a dirty Bionis Enhanced tree; rebuild clean")
     if prov.get("m2_occlusion_diagnostic"):
         raise SystemExit("Runtime was built with M2 diagnostic hooks enabled; rebuild without them")
+    if prov.get("mode") != "Dynamic30_60":
+        raise SystemExit(f"Runtime mode {prov.get('mode')!r} != 'Dynamic30_60'")
+    if prov.get("vsync_policy") != "Interval1":
+        raise SystemExit(f"Runtime VSync policy {prov.get('vsync_policy')!r} != 'Interval1'")
+    if prov.get("nvn_present_policy") != "Disabled":
+        raise SystemExit(f"Runtime NVN present policy {prov.get('nvn_present_policy')!r} != 'Disabled'")
+    if prov.get("drs_policy") != "Disabled":
+        raise SystemExit(f"Runtime DRS policy {prov.get('drs_policy')!r} != 'Disabled'")
     if prov.get("qol_commit") != qol_pin:
         raise SystemExit(f"Runtime QoL pin {prov.get('qol_commit')} != expected {qol_pin}")
     if prov.get("exlaunch_commit") != ex_pin:
@@ -133,6 +141,11 @@ def validate_runtime(runtime_dir: Path) -> None:
     if prov.get("bionis_commit") != head:
         raise SystemExit(f"Runtime Bionis commit {prov.get('bionis_commit')} != HEAD {head}")
 
+    status = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"],
+                            capture_output=True, text=True, check=True).stdout
+    if status.strip():
+        raise SystemExit("Current Bionis Enhanced tree is dirty; commit or clean before packaging")
+
     artifacts = prov.get("artifacts") or {}
     for name in ("main.npdm", "subsdk9"):
         actual = sha256(runtime_dir / name)
@@ -142,14 +155,20 @@ def validate_runtime(runtime_dir: Path) -> None:
 
 
 def add_runtime(zf: zipfile.ZipFile, runtime_dir: Path) -> None:
-    for name in RUNTIME_FILES:
-        zf.write(runtime_dir / name, posixpath.join(f"bionis-enhanced/runtime", name))
+    # Compiled runtime where the installer expects it by default
+    # (mods/runtime/exefs), so release users do not need --runtime-dir.
+    exefs = "bionis-enhanced/mods/runtime/exefs"
+    zf.write(runtime_dir / "main.npdm", posixpath.join(exefs, "main.npdm"))
+    zf.write(runtime_dir / "subsdk9", posixpath.join(exefs, "subsdk9"))
+    bundle = "bionis-enhanced/runtime"
+    for name in ("provenance.json", "THIRD_PARTY_NOTICES.md"):
+        zf.write(runtime_dir / name, posixpath.join(bundle, name))
     lic = runtime_dir / "licenses"
     if lic.is_dir():
         for path in lic.rglob("*"):
             if path.is_file():
                 zf.write(path, posixpath.join(
-                    "bionis-enhanced/runtime/licenses", path.relative_to(lic).as_posix()))
+                    bundle + "/licenses", path.relative_to(lic).as_posix()))
 
 
 def main() -> int:
@@ -180,16 +199,14 @@ def main() -> int:
 
     if not BUILD.joinpath("qol").is_dir() or not BUILD.joinpath("exlaunch").is_dir():
         raise SystemExit(f"Pinned build sources not found in {BUILD}. Run tools/build_runtime.ps1 first.")
-    provenance = RUNTIME / "provenance.json"
-    if provenance.is_file():
-        prov = json.loads(provenance.read_text(encoding="utf-8-sig"))
-        qol_commit = prov["qol_commit"]
-        exlaunch_commit = prov["exlaunch_commit"]
-    else:
-        qol_commit = subprocess.run(["git", "-C", str(BUILD / "qol"), "rev-parse", "HEAD"],
-                                    capture_output=True, text=True, check=True).stdout.strip()
-        exlaunch_commit = subprocess.run(["git", "-C", str(BUILD / "exlaunch"), "rev-parse", "HEAD"],
-                                         capture_output=True, text=True, check=True).stdout.strip()
+    # The corresponding-source archive must describe the binary being shipped:
+    # use the provenance from the runtime artifact when one is supplied.
+    provenance = (runtime_dir / "provenance.json") if runtime_dir else (RUNTIME / "provenance.json")
+    if not provenance.is_file():
+        raise SystemExit(f"Runtime provenance not found: {provenance}")
+    prov = json.loads(provenance.read_text(encoding="utf-8-sig"))
+    qol_commit = prov["qol_commit"]
+    exlaunch_commit = prov["exlaunch_commit"]
 
     source_tar = out / f"runtime-source-v{VERSION}.tar.gz"
     with tarfile.open(source_tar, "w:gz") as tf:
@@ -197,7 +214,8 @@ def main() -> int:
         add_git_archive(tf, BUILD / "exlaunch", exlaunch_commit, "runtime-source/upstream-exlaunch")
         integration = ROOT / "mods" / "runtime"
         for path in (integration / "src" / "main.cpp", integration / "README.md",
-                     integration / "BUILD.md", ROOT / "tools" / "build_runtime.ps1"):
+                     integration / "BUILD.md", ROOT / "tools" / "build_runtime.ps1",
+                     ROOT / "tools" / "rebuild_runtime_from_source.ps1"):
             add_file(tf, path, "runtime-source/integration")
         for path in (ROOT / "THIRD_PARTY_NOTICES.md", ROOT / "docs" / "distribution.md",
                      ROOT / "third_party" / "xcde-qol-patch" / "LICENSE.md",
@@ -213,7 +231,9 @@ def main() -> int:
             "bionis_commit": subprocess.run(
                 ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                 capture_output=True, text=True, check=True).stdout.strip(),
-            "note": "Pristine upstream sources plus integration source. No compiled outputs.",
+            "note": "Pristine upstream sources plus integration source and an "
+                    "archive-based rebuild script. No compiled outputs in this "
+                    "archive; use integration/rebuild_runtime_from_source.ps1."
         }
         data = (json.dumps(manifest, indent=2) + "\n").encode()
         info = tarfile.TarInfo("runtime-source/SOURCE-MANIFEST.json")

@@ -14,13 +14,23 @@ It does not touch saves, keys, firmware, ROMs or unrelated games.
 ## Dry run
 
 ```powershell
+cd bionis-enhanced
 python tools/bionis.py install `
   --source-ini "C:\path\to\original\lib_nx.ini" `
-  --runtime-dir "C:\path\to\guarded\exefs" `
   --dry-run
 ```
 
 ## Install
+
+The release archive bundles the compiled runtime under `mods/runtime/exefs/`,
+which the installer uses automatically:
+
+```powershell
+python tools/bionis.py install `
+  --source-ini "C:\path\to\original\lib_nx.ini"
+```
+
+To install a different runtime build, pass it explicitly:
 
 ```powershell
 python tools/bionis.py install `

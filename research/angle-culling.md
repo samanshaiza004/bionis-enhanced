@@ -77,8 +77,26 @@ Possible directions, in order of preference:
 
 Do not change `npc_release_r`, schedules, quests, shops, or aggro for this issue.
 
-## Status
+## Licensing status
 
-Research only. No culling change is in the release runtime. The exact two camera
-angles have not yet been reproduced because the available auto-save moved back to
-the Ether Light and the stall geometry could not be recreated reliably.
+Likely **intentional geometric occlusion** — no modification justified at
+present.
+
+The evidence rules out distance and scheduling, but "no NPC pixels visible" does
+not by itself prove the actor was fully obstructed: erroneous culling produces
+the same observation. Over-aggressive cull volumes and emulator query error
+remain unproven alternatives. Disabling occlusion culling would not normally
+make opaque NPCs render through walls (the depth buffer still applies), so the
+expected harm of a change is submission cost, not see-through rendering.
+
+Table of hypotheses:
+
+| Hypothesis | Status |
+|---|---|
+| Correct geometric occlusion | Plausible |
+| Over-aggressive occlusion bounding volume | Unproven |
+| Emulator query error | Unproven |
+| NPC release-radius involvement in this symptom | Less likely |
+| Need for a release patch | Not demonstrated |
+
+Revisit only if an NPC is observed disappearing in unobstructed space.
