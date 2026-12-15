@@ -44,6 +44,14 @@ Copy-Item (Join-Path $source "integration\main.cpp") (Join-Path $qol "src\exlaun
     -NvnPresentPolicy Disabled `
     -DrsPolicy Disabled
 
+# Normalize embedded build paths (must match tools/build_runtime.ps1).
+$configMk = Join-Path $ex "config.mk"
+$content = Get-Content -LiteralPath $configMk -Raw
+if ($content -notmatch [regex]::Escape('-ffile-prefix-map=')) {
+    $content = $content -replace '(?m)^(CXX_FLAGS\s*:=.*)$', '$1 -ffile-prefix-map=' + '(CURDIR)=.'
+    Set-Content -LiteralPath $configMk -Value $content -NoNewline
+}
+
 $exUnix = (& $bash -lc "cygpath -u '$ex'").Trim()
 & $bash -lc "source /etc/profile.d/devkit-env.sh; cd '$exUnix' && make clean && make -j4"
 if ($LASTEXITCODE -ne 0) { throw "runtime build failed" }

@@ -83,10 +83,12 @@ Clean rebuilds from the pinned sources are **byte-deterministic** on the
 reference toolchain: two consecutive `make clean && make` runs produced
 identical `subsdk9` binaries.
 
-Changing even comment lines in `mods/runtime/src/main.cpp` changes the
-`subsdk9` hash, because exlaunch assert macros embed `__FILE__`/`__LINE__`
-strings. This is documented content, not an executable difference: reverting a
-comment-only edit reproduced the previous binary hash exactly
-(`c1e80146…` → proven by rebuild). When comparing builds, treat embedded
-line-number strings as expected variation and compare against a rebuild of the
-same source, not against a different commit.
+The build normalizes embedded paths with `-ffile-prefix-map=$(CURDIR)=.`, so the
+binary does not depend on the absolute build directory. This is what makes a
+rebuilt-from-source-archive binary match the shipped release byte-for-byte
+(exlaunch assert macros would otherwise embed `__FILE__` with the build path).
+
+Changing even comment lines in `mods/runtime/src/main.cpp` still changes the
+`subsdk9` hash, because embedded `__LINE__` strings shift. When comparing
+builds, treat embedded line-number strings as expected variation and compare
+against a rebuild of the same source, not against a different commit.

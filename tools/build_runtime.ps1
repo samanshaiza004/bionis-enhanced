@@ -45,6 +45,15 @@ Copy-Item (Join-Path $root "mods\runtime\src\main.cpp") (Join-Path $qol "src\exl
     -NvnPresentPolicy Disabled `
     -DrsPolicy Disabled
 
+# Normalize embedded build paths so the binary does not depend on the build
+# directory (exlaunch assert macros embed __FILE__ with absolute paths).
+$configMk = Join-Path $ex "config.mk"
+$content = Get-Content -LiteralPath $configMk -Raw
+if ($content -notmatch [regex]::Escape('-ffile-prefix-map=')) {
+    $content = $content -replace '(?m)^(CXX_FLAGS\s*:=.*)$', '$1 -ffile-prefix-map=' + '(CURDIR)=.'
+    Set-Content -LiteralPath $configMk -Value $content -NoNewline
+}
+
 if ($M2OcclusionDiagnostic) {
     $configMk = Join-Path $ex "config.mk"
     $content = Get-Content -LiteralPath $configMk -Raw
