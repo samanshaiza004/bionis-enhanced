@@ -48,7 +48,7 @@ Copy-Item (Join-Path $source "integration\main.cpp") (Join-Path $qol "src\exlaun
 $configMk = Join-Path $ex "config.mk"
 $content = Get-Content -LiteralPath $configMk -Raw
 if ($content -notmatch [regex]::Escape('-ffile-prefix-map=')) {
-    $content = $content -replace '(?m)^(CXX_FLAGS\s*:=.*)$', '$1 -ffile-prefix-map=$(CURDIR)=.'
+    $content = $content -replace '(?m)^(CXX_FLAGS\s*:=.*)$', '$1 -ffile-prefix-map=$(CURDIR)=. -ffile-prefix-map=$(shell cygpath -m $(CURDIR))=.'
     Set-Content -LiteralPath $configMk -Value $content -NoNewline
 }
 
